@@ -95,5 +95,5 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = []) {
 }
 
 export function CupLogo({ size = 40 }: { size?: number }) {
-  return <img src="/cup.svg" width={size} height={size} alt="" />;
+  return <img src={`${import.meta.env.BASE_URL}cup.svg`} width={size} height={size} alt="" />;
 }

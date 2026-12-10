@@ -21,7 +21,7 @@ export default function Splash() {
 
   return (
     <button type="button" className="splash" onClick={next} aria-label="CupFit 첫 화면, 누르면 넘어가요">
-      <img src="/splash.png" alt="CupFit 카페 생산·발주 비서 — 감 말고, 내일 몇 개." />
+      <img src={`${import.meta.env.BASE_URL}splash.png`} alt="CupFit 카페 생산·발주 비서 — 감 말고, 내일 몇 개." />
     </button>
   );
 }

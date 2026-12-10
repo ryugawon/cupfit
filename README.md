@@ -93,6 +93,16 @@ cd C:\Users\User\cupfit\backend
 | 원두(주 1회 거래처) | 7일치 필요량 기준, "N일 뒤 소진 예상" 표시 |
 | 정확도 | 최근 7영업일을 그날 기준으로 다시 예측해 본 결과: 100 × (1 − 오차 합 ÷ 실제 합) |
 
+## 배포: GitHub Pages (프론트엔드만)
+
+주소: https://ryugawon.github.io/cupfit/
+
+- `main` 브랜치에 올리면(push) `.github/workflows/deploy-pages.yml`이 자동으로 테스트 → 빌드 → 배포해요. 진행 상황은 저장소의 **Actions** 탭에서 봐요.
+- **처음 한 번만**: 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿔 주세요.
+- 앱이 `/cupfit/` 아래에 있어서 빌드할 때 경로(base)를 `/cupfit/`로 맞춰요 (`vite.config.ts`). 개발 서버는 그대로 `http://localhost:5173/`.
+- 새로고침 404 방지: 빌드 결과의 `index.html`을 `404.html`로 복사해 둬요. GitHub Pages가 없는 주소에 `404.html`을 보여주면 그 안의 앱이 주소를 읽어 맞는 화면을 그려요.
+- 백엔드가 없으면 **샘플 카페(하윤커피)**로 보여요. 백엔드를 올리면 **Settings → Secrets and variables → Actions → Variables**에 `VITE_API_URL`을 추가하고, 백엔드의 `CORS_ORIGINS`에 `https://ryugawon.github.io`를 넣어요.
+
 ## 배포: GitHub + Vercel (프론트엔드만)
 
 ### Vercel 설정값
@@ -104,6 +114,7 @@ cd C:\Users\User\cupfit\backend
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
 | Install Command | `npm install` (기본값) |
+| Environment Variable (필수) | `VITE_BASE_PATH` = `/` (기본값 `/cupfit/`은 GitHub Pages용) |
 | Environment Variable (선택) | `VITE_API_URL` = 백엔드 주소 (끝에 `/` 없이) |
 
 - `frontend/vercel.json`이 모든 주소를 `index.html`로 보내서, `/home` 같은 주소에서 새로고침해도 404가 나지 않아요.
