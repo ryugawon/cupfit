@@ -346,3 +346,90 @@ body:has(.app.phone) { background: #e6dccf; }
   box-shadow: 0 30px 80px rgba(43, 29, 23, 0.35), inset 0 0 0 2px #2a2222;
 }
 .app.phone .tabbar { padding-bottom: 14px; }
+
+/* =====================================================================
+   첫 화면 (/) — 시안 01 사진
+   ===================================================================== */
+.splash {
+  display: block; flex: 1; width: 100%; min-height: 100%;
+  border: 0; padding: 0; margin: 0; background: var(--dark); cursor: pointer;
+}
+.splash img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 컴퓨터: 가운데에 휴대폰 비율로 */
+.app.desktop .setup-card:has(> .splash) { width: auto; max-width: none; background: var(--dark); }
+.app.desktop .setup-card > .splash { height: min(86vh, 900px); width: auto; aspect-ratio: 780 / 1688; flex: none; }
+
+/* =====================================================================
+   시작 화면 (/start)
+   ===================================================================== */
+.welcome-actions { display: flex; flex-direction: column; align-items: center; }
+.welcome-actions .btn { width: 100%; }
+
+/* 모바일: 누르면 페이드아웃 */
+.welcome.leaving.fade { animation: intro-fade 0.4s ease-out forwards; pointer-events: none; }
+
+/* 다음 화면: 살짝 페이드인 */
+.screen.fade-in { animation: fade-in 0.45s ease-out; }
+
+/* ---------- PC 전체 화면 인트로 ---------- */
+.screen.intro-screen { overflow: hidden; }
+.intro {
+  position: relative; width: 100%; height: 100%; min-height: 100%;
+  background: #2B1D16; color: #F7EFE5;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  cursor: pointer; user-select: none;
+  /* 빨려 들어가는 기준점 = 상단 메뉴의 CupFit 로고 자리 (내용 폭 1200px 기준 왼쪽 위) */
+  transform-origin: max(52px, calc(50vw - 548px)) 34px;
+}
+.intro-center { width: min(560px, 90vw); }
+.intro-cup { width: 148px; height: 148px; display: block; margin: 0 auto; }
+.intro-title {
+  font-family: "Poppins", var(--font); font-weight: 700;
+  font-size: clamp(64px, 7vw, 96px); line-height: 1; letter-spacing: -2px; margin: 18px 0 0;
+}
+.intro-title .cup { color: #F7EFE5; }
+.intro-title .fit { color: #3DDC97; }
+.intro-tagline { color: #3DDC97; font-weight: 800; font-size: clamp(26px, 2.6vw, 34px); margin: 40px 0 12px; }
+.intro-desc { color: rgba(247, 239, 229, 0.62); font-size: 18px; margin: 0; }
+.intro-actions { margin-top: 44px; display: flex; flex-direction: column; align-items: center; }
+.intro-actions .btn { width: 380px; max-width: 100%; font-size: 18px; padding: 19px; }
+.intro .welcome-hint { color: rgba(247, 239, 229, 0.5); }
+.intro .welcome-sample { color: #3DDC97; }
+.intro-tap {
+  position: absolute; left: 0; right: 0; bottom: 36px; margin: 0;
+  font-size: 13px; letter-spacing: 1px; color: rgba(247, 239, 229, 0.55);
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+/* 처음 열릴 때: 로고 → 문구 → 버튼 순서로 아래에서 살짝 올라오기 (0.6초 안에 끝) */
+.rise { opacity: 0; animation: rise 0.36s ease-out forwards; }
+.rise-1 { animation-delay: 0s; }
+.rise-2 { animation-delay: 0.12s; }
+.rise-3 { animation-delay: 0.24s; }
+
+/* 누르면: 0.7초 동안 왼쪽 위로 이동하며 작아지고(0.3배) 투명해지기, 감속 곡선 */
+.intro.leaving { animation: intro-suck 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; }
+/* '동작 줄이기' 켜짐: 이동·축소 없이 페이드만 */
+.intro.reduced-motion .rise { animation: none; opacity: 1; }
+.intro.reduced-motion .intro-tap { animation: none; }
+.intro.reduced-motion.leaving { animation: intro-fade 0.7s ease-out forwards; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes intro-suck {
+  from { transform: scale(1); opacity: 1; border-radius: 0; }
+  to { transform: scale(0.3); opacity: 0; border-radius: 48px; }
+}
+@keyframes intro-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.15; } }
+
+/* 시스템 '동작 줄이기'가 켜져 있으면 CSS만으로도 한 번 더 막아요 */
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; opacity: 1; }
+  .intro-tap { animation: none; }
+  .intro.leaving { animation: intro-fade 0.7s ease-out forwards; }
+  .screen.fade-in { animation-duration: 0.2s; }
+}
+
+/* 백엔드 연결 안 됨 안내 띠 (누를 수 없음) */
+.sample-banner.offline { cursor: default; }

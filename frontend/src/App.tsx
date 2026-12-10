@@ -1,11 +1,12 @@
 // 화면 주소(라우트) 정리
+//   /                      첫 화면: 시안 01 사진 → 2초 뒤 /home (04)
 //   /start                 시작 화면 (01)
 //   /onboarding/menu       메뉴 고르기 (02)
 //   /onboarding/upload     판매 엑셀 올리기 (03)
 //   /home /forecast /order /stock /menu   하단 탭 5개 (04, 06, 07, 08, 09)
 //   /menu/:id              메뉴 레시피 (09),  /menu/:id/edit  레시피 수정
 //   /promo                 남은 재고 홍보 (05),  /upload  판매 엑셀 다시 올리기
-import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { api } from "./api/client";
 import TabBar from "./components/TabBar";
@@ -22,6 +23,7 @@ import MenuPage from "./pages/MenuPage";
 import { OnboardingMenus, OnboardingSales } from "./pages/Onboarding";
 import OrdersPage from "./pages/Orders";
 import PromoPage from "./pages/Promo";
+import Splash from "./pages/Splash";
 import UploadPage from "./pages/Upload";
 import Welcome from "./pages/Welcome";
 
@@ -30,15 +32,29 @@ function Root() {
   return <Navigate to={isOnboarded() ? "/home" : "/start"} replace />;
 }
 
-/** 시작·온보딩 화면: 탭 바·상단 메뉴 없이 화면 하나만 (컴퓨터에선 가운데 큰 카드) */
+/** 시작 화면에서 넘어왔으면 다음 화면을 살짝 페이드인 */
+function useFadeInClass() {
+  const state = useLocation().state as { fadeIn?: boolean } | null;
+  return state?.fadeIn ? " fade-in" : "";
+}
+
+/** 온보딩 화면: 탭 바·상단 메뉴 없이 화면 하나만 (컴퓨터에선 가운데 큰 카드) */
 function PlainLayout() {
-  return <main className="screen plain"><div className="setup-card"><Outlet /></div></main>;
+  return <main className={`screen plain${useFadeInClass()}`}><div className="setup-card"><Outlet /></div></main>;
+}
+
+/** 시작 화면: PC는 화면 전체를 채우는 인트로, 모바일은 지금 모습 그대로 */
+function StartScreen() {
+  const desktop = useIsDesktop();
+  if (desktop) return <main className="screen intro-screen"><Welcome /></main>;
+  return <main className="screen plain"><div className="setup-card"><Welcome /></div></main>;
 }
 
 /** 탭 화면: 위는 스크롤되는 화면, 아래는 고정된 탭 바 */
 function TabLayout() {
   const navigate = useNavigate();
   const desktop = useIsDesktop();
+  const fadeIn = useFadeInClass();
   const { data, error, reload } = useLoad(api.status);
 
   useEffect(() => {
@@ -60,7 +76,7 @@ function TabLayout() {
   return (
     <>
       {desktop && <TopBar storeName={data?.store_name ?? ""} />}
-      <main className="screen">
+      <main className={`screen${fadeIn}`}>
         <div className="container">
           {error ? <div className="page"><ErrorNote message={error} /></div> : ready ? <Outlet /> : <Loading />}
         </div>
@@ -77,9 +93,9 @@ export default function App() {
     <ViewContext.Provider value={view}>
     <div className={className}>
       <Routes>
-        <Route path="/" element={<Root />} />
+        <Route path="/start" element={<StartScreen />} />
         <Route element={<PlainLayout />}>
-          <Route path="/start" element={<Welcome />} />
+          <Route path="/" element={<Splash />} />
           <Route path="/onboarding/menu" element={<OnboardingMenus />} />
           <Route path="/onboarding/upload" element={<OnboardingSales />} />
         </Route>

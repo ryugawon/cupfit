@@ -1,8 +1,8 @@
 // 화면 이동 테스트: 버튼·탭을 누르면 맞는 주소(화면)로 넘어가는지 확인해요.
 // 서버(api)는 가짜로 바꿔서, 백엔드 없이도 테스트가 돌아가요.
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { api } from "../api/client";
 import type { Briefing } from "../api/types";
@@ -52,20 +52,41 @@ function open(path: string) {
 
 const path = () => screen.getByTestId("path").textContent;
 
-describe("처음 실행", () => {
+describe("처음 실행 (첫 화면 01 → 04)", () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.useRealTimers());
 
-  it("처음 여는 사람은 /start 부터", () => {
+  it("앱을 열면 시안 01 사진이 첫 화면으로 보여요 (탭 바 없음)", () => {
     open("/");
-    expect(path()).toBe("/start");
-    expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull(); // 시작 화면엔 탭 바 없음
+    expect(path()).toBe("/");
+    expect(screen.getByRole("img", { name: /CupFit 카페 생산·발주 비서/ })).toHaveAttribute("src", "/splash.png");
+    expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull();
   });
 
-  it("온보딩을 끝낸 사람은 바로 /home", async () => {
+  it("2초 뒤 자동으로 홈(04)으로 넘어가요", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     localStorage.setItem("cupfit.onboarded", "1");
     open("/");
+    act(() => { vi.advanceTimersByTime(1900); });
+    expect(path()).toBe("/"); // 아직 2초 전
+    act(() => { vi.advanceTimersByTime(200); });
     expect(await screen.findByText("내일 준비, 딱 맞게")).toBeInTheDocument();
     expect(path()).toBe("/home");
+  });
+
+  it("사진을 누르면 기다리지 않고 바로 홈으로", async () => {
+    localStorage.setItem("cupfit.onboarded", "1");
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
+    expect(await screen.findByText("내일 준비, 딱 맞게")).toBeInTheDocument();
+    expect(path()).toBe("/home");
+  });
+
+  it("처음 여는 사람은 첫 화면 다음에 /start", () => {
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
+    expect(path()).toBe("/start");
+    expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull(); // 시작 화면엔 탭 바 없음
   });
 
   it("온보딩 전에 탭 화면 주소로 들어오면 /start 로", () => {
@@ -79,8 +100,8 @@ describe("온보딩 버튼", () => {
 
   it("시작하기 → 메뉴 선택 → 업로드 → 홈, 그리고 완료를 기억해요", async () => {
     open("/start");
-    fireEvent.click(screen.getByRole("link", { name: "내일 몇 개 구울지 알아보기" }));
-    expect(path()).toBe("/onboarding/menu");
+    fireEvent.click(screen.getByRole("button", { name: "내일 몇 개 구울지 알아보기" }));
+    await waitFor(() => expect(path()).toBe("/onboarding/menu")); // 페이드아웃이 끝나면 이동
     expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull();
 
     // 이미 '사용 중'인 메뉴는 선택된 상태로 시작해요
@@ -168,8 +189,7 @@ describe("시작 화면 문구", () => {
   it("메인 버튼, 안내 글씨, 샘플 링크가 차례로 있어요", () => {
     open("/start");
     expect(screen.queryByText("3분 만에 시작하기")).toBeNull();
-    const main = screen.getByRole("link", { name: "내일 몇 개 구울지 알아보기" });
-    expect(main).toHaveAttribute("href", "/onboarding/menu");
+    expect(screen.getByRole("button", { name: "내일 몇 개 구울지 알아보기" })).toHaveClass("btn", "primary");
     expect(screen.getByText("판매 엑셀만 있으면 3분이면 돼요")).toHaveClass("welcome-hint");
     expect(screen.getByRole("button", { name: "샘플 카페로 먼저 둘러보기 ›" })).toHaveClass("welcome-sample");
   });
