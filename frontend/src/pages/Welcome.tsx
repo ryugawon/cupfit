@@ -16,8 +16,10 @@ const START_BG = "#2B1D16";
 
 export default function Welcome() {
   const desktop = useIsDesktop();
+  // 사라지는 효과 상태는 여기 한 곳에서: 모바일↔PC(또는 창 크기)가 바뀌어도 01은 그대로, 모양만 바뀌어요
+  const exit = useIntroExit(desktop ? DESKTOP_EXIT_MS : MOBILE_EXIT_MS);
   useBrowserBarColor(START_BG);
-  return desktop ? <DesktopIntro /> : <MobileWelcome />;
+  return desktop ? <DesktopIntro exit={exit} /> : <MobileWelcome exit={exit} />;
 }
 
 /** 시작 화면에 있는 동안 휴대폰 브라우저 위쪽 막대 색을 배경색과 같게 */
@@ -66,8 +68,7 @@ function StartContent({ exit, desc, rise }: Parts) {
 }
 
 /** PC 전체 화면 인트로 */
-function DesktopIntro() {
-  const exit = useIntroExit(DESKTOP_EXIT_MS);
+function DesktopIntro({ exit }: { exit: IntroExit }) {
   const classes = ["start intro", exit.leaving ? "leaving" : "", exit.reducedMotion ? "reduced-motion" : ""].join(" ").trim();
   return (
     <div className={classes} onClick={exit.start} data-testid="intro">
@@ -78,8 +79,7 @@ function DesktopIntro() {
 }
 
 /** 모바일 시작 화면 (누르면 페이드아웃) */
-function MobileWelcome() {
-  const exit = useIntroExit(MOBILE_EXIT_MS);
+function MobileWelcome({ exit }: { exit: IntroExit }) {
   return (
     <div className={`start mobile${exit.leaving ? " leaving fade" : ""}`} onClick={exit.start} data-testid="intro">
       <StartContent exit={exit} rise={false} desc={<>매일 저녁, 내일 굽기 수량과<br />발주 리스트를 한 화면에 정리해 드려요</>} />

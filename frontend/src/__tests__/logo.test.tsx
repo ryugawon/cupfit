@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Logo from "../components/Logo";
+import { resetIntro } from "../lib/intro";
 
 function Where() {
   return <div data-testid="path">{useLocation().pathname}</div>;
@@ -10,6 +11,7 @@ function Where() {
 
 /** 실제 앱처럼 스크롤 영역(.screen) 안에 로고를 넣어서 그려요 */
 function open(path: string) {
+  if (path === "/start") resetIntro(); // 새로 연 것처럼 01부터
   render(
     <MemoryRouter initialEntries={[path]}>
       <main className="screen" data-testid="screen">

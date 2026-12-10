@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { resetIntro } from "../lib/intro";
 
 // ----- 가짜 화면 폭 -----
 let wide = true;
@@ -38,6 +39,7 @@ vi.mock("../api/client", () => ({
 }));
 
 function open(path = "/home") {
+  if (path === "/start") resetIntro(); // 새로 연 것처럼 01부터
   return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 }
 const toggle = () => screen.queryByRole("group", { name: "화면 보기 전환" });

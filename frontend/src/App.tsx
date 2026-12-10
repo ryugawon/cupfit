@@ -1,6 +1,6 @@
 // 화면 주소(라우트) 정리
-//   /                      첫 화면: 시안 01 사진 → 2초 뒤 /home (04)
-//   /start                 시작 화면 (01)
+//   /start                 시작 화면 (01) — 새로 열거나 새로고침하면 어느 주소든 항상 여기부터
+//   /                      01을 지난 뒤: 온보딩 끝냄 → /home, 아직 → /onboarding/menu
 //   /onboarding/menu       메뉴 고르기 (02)
 //   /onboarding/upload     판매 엑셀 올리기 (03)
 //   /home /forecast /order /stock /menu   하단 탭 5개 (04, 06, 07, 08, 09)
@@ -12,6 +12,7 @@ import { api } from "./api/client";
 import TabBar from "./components/TabBar";
 import TopBar from "./components/TopBar";
 import { ErrorNote, Loading, useLoad } from "./components/ui";
+import { isIntroSeen, pathAfterIntro } from "./lib/intro";
 import { clearOnboarded, isOnboarded } from "./lib/onboarding";
 import { useIsDesktop, useViewState, ViewContext } from "./lib/useIsDesktop";
 import ViewToggle from "./components/ViewToggle";
@@ -23,13 +24,12 @@ import MenuPage from "./pages/MenuPage";
 import { OnboardingMenus, OnboardingSales } from "./pages/Onboarding";
 import OrdersPage from "./pages/Orders";
 import PromoPage from "./pages/Promo";
-import Splash from "./pages/Splash";
 import UploadPage from "./pages/Upload";
 import Welcome from "./pages/Welcome";
 
-/** 앱을 열면(/): 온보딩을 끝낸 사람은 /home, 처음이면 /start */
+/** 01을 지난 뒤 / 나 모르는 주소: 온보딩을 끝낸 사람은 /home, 아직이면 메뉴 고르기 */
 function Root() {
-  return <Navigate to={isOnboarded() ? "/home" : "/start"} replace />;
+  return <Navigate to={pathAfterIntro()} replace />;
 }
 
 /** 시작 화면에서 넘어왔으면 다음 화면을 살짝 페이드인 */
@@ -43,15 +43,10 @@ function PlainLayout() {
   return <main className={`screen plain${useFadeInClass()}`}><div className="setup-card"><Outlet /></div></main>;
 }
 
-/** 첫 화면(시안 01): PC는 화면 전체를 01의 에스프레소색으로 채우고 사진을 가운데 크게, 모바일은 그대로 */
-function SplashScreen() {
-  const desktop = useIsDesktop();
-  if (desktop) return <main className="screen splash-screen"><Splash /></main>;
-  return <main className="screen plain"><div className="setup-card"><Splash /></div></main>;
-}
-
 /** 시작 화면: 휴대폰이든 컴퓨터든 그 화면에 딱 맞게 꽉 차요 */
 function StartScreen() {
+  // 이번 방문에 이미 01을 지났으면(예: 뒤로 가기) 다시 보여주지 않고 다음 화면으로
+  if (isIntroSeen()) return <Navigate to={pathAfterIntro()} replace />;
   // 휴대폰·PC 모두 카드 없이 화면 전체를 채워요 (배치는 Welcome + CSS가 화면 크기를 보고 정해요)
   return <main className="screen start-screen"><Welcome /></main>;
 }
@@ -74,11 +69,11 @@ function TabLayout() {
     // 서버에 고른 메뉴가 없으면(예: DB를 지움) 기억을 지우고 처음부터
     if (data && !data.onboarded) {
       clearOnboarded();
-      navigate("/start", { replace: true });
+      navigate("/onboarding/menu", { replace: true });
     }
   }, [data, navigate]);
 
-  if (!isOnboarded()) return <Navigate to="/start" replace />;
+  if (!isOnboarded()) return <Navigate to="/onboarding/menu" replace />;
   return (
     <>
       {desktop && <TopBar storeName={data?.store_name ?? ""} />}
@@ -94,12 +89,16 @@ function TabLayout() {
 
 export default function App() {
   const view = useViewState();
+  const { pathname } = useLocation();
+  // 새로 열었거나 새로고침했으면(이번 방문에 01을 아직 안 지남) 어느 주소든 01부터
+  const needIntro = !isIntroSeen() && pathname !== "/start";
   const className = view.desktop ? "app desktop" : view.phoneFrame ? "app phone" : "app";
   return (
     <ViewContext.Provider value={view}>
     <div className={className}>
+      {needIntro ? <Navigate to="/start" replace /> : (
       <Routes>
-        <Route path="/" element={<SplashScreen />} />
+        <Route path="/" element={<Root />} />
         <Route path="/start" element={<StartScreen />} />
         <Route element={<PlainLayout />}>
           <Route path="/onboarding/menu" element={<OnboardingMenus />} />
@@ -117,6 +116,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Root />} />
       </Routes>
+      )}
     </div>
     <ViewToggle view={view} />
     </ViewContext.Provider>

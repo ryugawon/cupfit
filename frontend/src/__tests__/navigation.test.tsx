@@ -1,9 +1,10 @@
 // 화면 이동 테스트: 버튼·탭을 누르면 맞는 주소(화면)로 넘어가는지 확인해요.
 // 서버(api)는 가짜로 바꿔서, 백엔드 없이도 테스트가 돌아가요.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { resetIntro } from "../lib/intro";
 import { api } from "../api/client";
 import type { Briefing } from "../api/types";
 
@@ -47,51 +48,18 @@ function Where() {
 }
 
 function open(path: string) {
+  if (path === "/start") resetIntro(); // 새로 연 것처럼 01부터
   render(<MemoryRouter initialEntries={[path]}><App /><Where /></MemoryRouter>);
 }
 
 const path = () => screen.getByTestId("path").textContent;
 
-describe("처음 실행 (첫 화면 01 → 04)", () => {
+describe("처음 실행", () => {
   beforeEach(() => localStorage.clear());
-  afterEach(() => vi.useRealTimers());
 
-  it("앱을 열면 시안 01 사진이 첫 화면으로 보여요 (탭 바 없음)", () => {
-    open("/");
-    expect(path()).toBe("/");
-    expect(screen.getByRole("img", { name: /CupFit 카페 생산·발주 비서/ })).toHaveAttribute("src", "/splash.png");
-    expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull();
-  });
-
-  it("2초 뒤 자동으로 홈(04)으로 넘어가요", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    localStorage.setItem("cupfit.onboarded", "1");
-    open("/");
-    act(() => { vi.advanceTimersByTime(1900); });
-    expect(path()).toBe("/"); // 아직 2초 전
-    act(() => { vi.advanceTimersByTime(200); });
-    expect(await screen.findByText("내일 준비, 딱 맞게")).toBeInTheDocument();
-    expect(path()).toBe("/home");
-  });
-
-  it("사진을 누르면 기다리지 않고 바로 홈으로", async () => {
-    localStorage.setItem("cupfit.onboarded", "1");
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
-    expect(await screen.findByText("내일 준비, 딱 맞게")).toBeInTheDocument();
-    expect(path()).toBe("/home");
-  });
-
-  it("처음 여는 사람은 첫 화면 다음에 /start", () => {
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
-    expect(path()).toBe("/start");
-    expect(screen.queryByRole("navigation", { name: "하단 탭" })).toBeNull(); // 시작 화면엔 탭 바 없음
-  });
-
-  it("온보딩 전에 탭 화면 주소로 들어오면 /start 로", () => {
+  it("01을 지난 뒤 온보딩 전에 탭 화면 주소로 가면 메뉴 고르기로", () => {
     open("/home");
-    expect(path()).toBe("/start");
+    expect(path()).toBe("/onboarding/menu");
   });
 });
 

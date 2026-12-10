@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { resetIntro } from "../lib/intro";
 import { api } from "../api/client";
 import { DESKTOP_EXIT_MS, MOBILE_EXIT_MS } from "../pages/Welcome";
 
@@ -43,6 +44,7 @@ function Where() {
   return <div data-testid="path">{useLocation().pathname}</div>;
 }
 function open() {
+  resetIntro(); // 새로 연 것처럼 01부터
   render(<MemoryRouter initialEntries={["/start"]}><App /><Where /></MemoryRouter>);
 }
 const path = () => screen.getByTestId("path").textContent;

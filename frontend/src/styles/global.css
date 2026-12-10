@@ -342,26 +342,6 @@ body:has(.app.phone) { background: #e6dccf; }
 .app.phone .tabbar { padding-bottom: 14px; }
 
 /* =====================================================================
-   첫 화면 (/) — 시안 01 사진
-   ===================================================================== */
-.splash {
-  display: block; flex: 1; width: 100%; min-height: 100%;
-  border: 0; padding: 0; margin: 0; background: var(--dark); cursor: pointer;
-}
-.splash img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* 컴퓨터: 화면 전체를 01의 에스프레소색으로 채우고, 사진은 늘리지 않고 화면 높이에 맞춰 가운데에 */
-.screen.splash-screen {
-  background: #2B1D17; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-}
-.screen.splash-screen > .splash {
-  flex: none; width: auto; min-height: 0;
-  height: calc(100% - 48px); max-height: 1100px; aspect-ratio: 780 / 1688;
-  background: transparent; border-radius: 40px; overflow: hidden;
-}
-.screen.splash-screen > .splash img { object-fit: contain; }
-
-/* =====================================================================
    시작 화면 (/start) — 시안 01을 HTML/CSS로, 어떤 화면이든 꽉 차게 (스크롤 없음)
    크기·배치 기준은 창이 아니라 '시작 화면 상자'(container query, 단위 cqw·cqh)예요.
    그래서 PC 화면 속 '모바일' 휴대폰 프레임 안에서도 프레임에 딱 맞아요.

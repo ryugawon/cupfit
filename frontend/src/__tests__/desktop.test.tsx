@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { resetIntro } from "../lib/intro";
 import { api } from "../api/client";
 import type { Briefing } from "../api/types";
 
@@ -82,6 +83,7 @@ function Where() {
   return <div data-testid="path">{useLocation().pathname}</div>;
 }
 function open(path: string) {
+  if (path === "/start") resetIntro(); // 새로 연 것처럼 01부터
   render(<MemoryRouter initialEntries={[path]}><App /><Where /></MemoryRouter>);
 }
 const path = () => screen.getByTestId("path").textContent;
@@ -177,29 +179,6 @@ describe("컴퓨터 화면 내용", () => {
     expect(await screen.findByText("인스타 초안")).toBeInTheDocument();
     expect(document.querySelector(".page.narrow")).not.toBeNull();
     fireEvent.click(screen.getByText("← 뒤로"));
-    expect(path()).toBe("/home");
-  });
-
-  it("첫 화면(/): 시안 01 사진을 화면 전체 에스프레소 배경 위에, 카드·메뉴 없이", () => {
-    localStorage.clear();
-    open("/");
-    expect(document.querySelector(".splash-screen > .splash img")).toHaveAttribute("src", "/splash.png");
-    expect(document.querySelector(".setup-card")).toBeNull();
-    expect(topNav()).toBeNull();
-    expect(bottomNav()).toBeNull();
-  });
-
-  it("첫 화면(/): 01을 누르면 바로 넘어가요 (처음 쓰는 사람 → 시작 화면)", () => {
-    localStorage.clear();
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
-    expect(path()).toBe("/start");
-  });
-
-  it("첫 화면(/): 온보딩을 끝낸 사람은 01을 누르면 홈으로", () => {
-    localStorage.setItem("cupfit.onboarded", "1");
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
     expect(path()).toBe("/home");
   });
 
