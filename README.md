@@ -1,0 +1,100 @@
+# CupFit — 카페 생산·발주 비서
+
+판매 기록과 레시피로 **내일 굽기 수량**과 **오늘 밤 발주량**을 계산해 주는 모바일 웹앱입니다.
+숫자 계산은 모두 Python(pandas)이 하고, AI(LLM)는 아직 쓰지 않습니다.
+
+## 처음 한 번만: 준비
+
+PowerShell을 열고 아래를 순서대로 붙여넣으세요.
+
+```powershell
+# 1) 백엔드 패키지 설치 (Python 가상환경 = 이 프로젝트 전용 파이썬 상자)
+cd C:\Users\User\cupfit\backend
+C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+
+# 2) 프론트 패키지 설치
+cd C:\Users\User\cupfit\frontend
+npm install
+```
+
+(이미 설치돼 있으면 건너뛰어도 됩니다.)
+
+## 매번: 실행하기
+
+터미널 창 **두 개**가 필요해요.
+
+```powershell
+# 창 1 — 백엔드 (계산·DB)
+cd C:\Users\User\cupfit\backend
+.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+```powershell
+# 창 2 — 프론트 (화면)
+cd C:\Users\User\cupfit\frontend
+npm run dev
+```
+
+브라우저에서 **http://localhost:5173** 을 여세요. 휴대폰 화면처럼 보려면 F12 → 휴대폰 아이콘(기기 모드)을 누르세요.
+API를 직접 눌러보고 싶으면 **http://localhost:8000/docs** 를 여세요.
+
+## 테스트
+
+```powershell
+cd C:\Users\User\cupfit\backend;  .venv\Scripts\python -m pytest
+cd C:\Users\User\cupfit\frontend; npm test
+```
+
+## 가짜 판매 엑셀
+
+`sample_data/sales_4weeks.xlsx` — 어제까지 4주(28일)치, 메뉴 7개, 주말에 더 많이 팔리는 패턴.
+다시 만들기:
+
+```powershell
+cd C:\Users\User\cupfit\backend
+.venv\Scripts\python -m scripts.make_sample_sales            # 마지막 날짜 = 어제
+.venv\Scripts\python -m scripts.make_sample_sales --end 2026-12-20
+```
+
+## 화면 주소
+
+| 주소 | 화면 | 하단 탭 |
+|---|---|---|
+| `/start` | 시작 화면 | 숨김 |
+| `/onboarding/menu` → `/onboarding/upload` | 메뉴 고르기 → 판매 엑셀 올리기 | 숨김 |
+| `/home` `/forecast` `/order` `/stock` `/menu` | 홈 · 예측 · 발주 · 재고 · 메뉴 | 보임 |
+| `/menu/번호` | 메뉴 레시피 | 보임 (메뉴 탭 초록) |
+| `/promo` | 남은 재고 홍보글 | 보임 (홈 탭 초록) |
+
+온보딩을 끝내면 브라우저(localStorage)에 기억해 두고, 다음부터 `http://localhost:5173` 을 열면 바로 `/home` 으로 가요.
+
+## 처음부터 다시 해보고 싶을 때
+
+- **시작 화면만 다시 보기**: 주소창에 `http://localhost:5173/start` 입력
+- **완전히 처음 상태로**: 백엔드를 끄고 `backend\cupfit.db` 를 지운 뒤 다시 켜기
+  (서버에 고른 메뉴가 없으면 앱이 '온보딩 완료' 기억도 자동으로 지우고 `/start` 로 보내요)
+
+## 하루 사용 흐름
+
+1. 마감 후 **재고** 탭에서 남은 디저트·재료 개수 입력 (−/+)
+2. **홈**에서 내일 굽기 추천 확인 → "모두 채택"
+3. **발주** 탭에서 거래처별 주문 메시지 복사 → 카톡에 붙여넣기
+4. 다음 날 POS 판매 엑셀을 홈 아래 "판매 엑셀 올리기"로 올리기 → "어제 추천 vs 실제"에 반영
+
+## 계산 방법
+
+| 무엇 | 어떻게 |
+|---|---|
+| 내일 예측 | 같은 요일 최근 4주 판매 평균(반올림). 범위 = 그 4일 중 최소~최대 |
+| 굽기 추천 | 예측값 그대로 (남은 디저트는 "먼저 팔기"로 따로 안내) |
+| 필요 재료 | Σ(메뉴 예측 × 레시피 1회 사용량 ÷ 1회 만드는 개수) → 포장 단위로 올림 |
+| 주문량 | max(0, 필요 포장 수 − 마감 재고 포장 수) |
+| 원두(주 1회 거래처) | 7일치 필요량 기준, "N일 뒤 소진 예상" 표시 |
+| 정확도 | 최근 7영업일을 그날 기준으로 다시 예측해 본 결과: 100 × (1 − 오차 합 ÷ 실제 합) |
+
+## PostgreSQL로 옮기기 (나중에)
+
+1. `pip install "psycopg[binary]"`
+2. 프로젝트 맨 위 `.env`에 `DATABASE_URL=postgresql+psycopg://사용자:비밀번호@localhost:5432/cupfit`
+3. 백엔드를 다시 켜면 Alembic이 같은 표 구조를 자동으로 만들어요.

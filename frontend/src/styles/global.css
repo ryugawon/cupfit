@@ -1,0 +1,348 @@
+/* CupFit 디자인 기본값 — 시안(docs/screens)에서 뽑은 색과 모양 */
+:root {
+  --bg: #f5ede4;          /* 크림색 배경 */
+  --card: #fffbf6;        /* 카드 */
+  --dark: #2b1d17;        /* 진한 갈색 (글자, 시작 화면) */
+  --muted: #8a7566;       /* 보조 글자 */
+  --line: #ece2d8;        /* 구분선 */
+  --chip: #ede3d8;        /* 회색 칩·버튼 */
+  --green: #20a46b;       /* 메인 초록 */
+  --green-bright: #3ddc97;
+  --mint: #e3f1e8;        /* 연한 민트 */
+  --mint-strong: #cdebd9;
+  --warn-bg: #fbeee8;
+  --warn: #b5532c;
+  --radius: 20px;
+  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #d9cfc5; }
+body { font-family: var(--font); color: var(--dark); -webkit-font-smoothing: antialiased; }
+button, input, select { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* 모바일 화면 기준: 가운데 390px 폭 */
+.app {
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+}
+.page { padding: 28px 20px 110px; }
+.page.no-tab { padding-bottom: 40px; }
+
+/* 제목 영역 */
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.eyebrow { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+.title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+.back { color: var(--muted); font-size: 14px; display: inline-block; margin-bottom: 6px; }
+.sub { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+
+/* 카드 */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(43, 29, 23, 0.06);
+}
+.card.mint { background: var(--mint); }
+.card.warn { background: var(--warn-bg); }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+.card-title { font-size: 17px; font-weight: 800; margin: 0; }
+.card-meta { color: var(--muted); font-size: 13px; }
+.card-text { font-size: 15px; line-height: 1.6; margin: 6px 0 0; }
+.card-link { display: inline-block; margin-top: 10px; color: var(--green); font-weight: 700; font-size: 15px; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* 줄 목록 */
+.row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); gap: 12px; }
+.row:last-child { border-bottom: 0; }
+.row-name { font-size: 16px; }
+.row-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.big { font-size: 26px; font-weight: 800; }
+.big small { font-size: 15px; font-weight: 500; }
+.range { color: var(--muted); font-size: 14px; margin-left: 6px; }
+.strong { font-weight: 800; }
+.muted { color: var(--muted); }
+.green { color: var(--green); }
+
+/* 칩 */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.chip { padding: 8px 14px; border-radius: 999px; background: var(--chip); font-size: 14px; font-weight: 700; color: var(--muted); }
+.chip.mint { background: var(--mint); color: var(--green); }
+
+/* 버튼 */
+.btn {
+  width: 100%; border: 0; border-radius: 16px; padding: 17px; font-size: 17px; font-weight: 800;
+  cursor: pointer; display: block; text-align: center;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.primary { background: var(--green); color: #fff; }
+.btn.dark { background: var(--dark); color: #fff; padding: 14px; font-size: 15px; border-radius: 14px; margin-top: 12px; }
+.btn.outline { background: var(--card); color: var(--dark); border: 1px solid var(--line); }
+.btn.small { width: auto; padding: 9px 14px; font-size: 14px; border-radius: 12px; }
+.btn-row { display: flex; gap: 10px; }
+.text-link { display: block; text-align: center; margin-top: 16px; color: var(--muted); font-size: 14px; background: none; border: 0; cursor: pointer; width: 100%; }
+
+/* −/+ 입력 */
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper button {
+  width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--chip);
+  font-size: 22px; font-weight: 700; color: var(--dark); cursor: pointer;
+}
+.stepper output { min-width: 40px; text-align: center; font-size: 22px; font-weight: 800; }
+
+/* 예측 범위 막대 */
+.rangebar { position: relative; height: 10px; border-radius: 99px; background: var(--chip); margin: 8px 0 14px; }
+.rangebar .band { position: absolute; top: 0; bottom: 0; background: var(--mint-strong); border-radius: 99px; }
+.rangebar .mark { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background: var(--green); border-radius: 2px; }
+
+/* 하단 탭 */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px; background: var(--card); border-top: 1px solid var(--line);
+  display: flex; padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+}
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #b5a497; font-size: 12px; font-weight: 700; }
+.tabbar a .icon { width: 36px; height: 36px; border-radius: 10px; border: 2.5px solid #c9b8aa; display: grid; place-items: center; }
+.tabbar a.active { color: var(--green); }
+.tabbar a.active .icon { border-color: var(--green); background: var(--mint); }
+
+/* 온보딩 */
+.progress { display: flex; gap: 8px; margin-bottom: 20px; }
+.progress span { flex: 1; height: 5px; border-radius: 9px; background: var(--chip); }
+.progress span.on { background: var(--green); }
+.section-label { color: var(--muted); font-weight: 800; font-size: 15px; margin: 22px 0 10px; }
+.select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.select-item {
+  display: flex; justify-content: space-between; align-items: center; padding: 16px 14px;
+  border-radius: 16px; border: 2px solid transparent; background: var(--card); font-size: 16px; font-weight: 800;
+  cursor: pointer; color: var(--dark); text-align: left;
+}
+.select-item.on { border-color: var(--green); background: #f0f9f3; }
+.select-item .check { color: var(--green); font-size: 18px; }
+.dropzone {
+  border: 2px dashed #c9b8aa; border-radius: var(--radius); padding: 30px 16px; text-align: center;
+  cursor: pointer; margin: 16px 0 12px; display: block;
+}
+.dropzone input { display: none; }
+.input {
+  width: 100%; padding: 15px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card);
+  font-size: 16px; color: var(--dark);
+}
+.input.small { padding: 10px; font-size: 15px; }
+
+/* 시작 화면 */
+.welcome {
+  background: var(--dark); color: #f7eee6; min-height: 100vh; padding: 0 24px 40px;
+  display: flex; flex-direction: column; text-align: center;
+}
+.welcome .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.welcome h1 { font-size: 52px; font-weight: 900; margin: 22px 0 6px; letter-spacing: -1px; }
+.logo-text span { color: var(--green-bright); }
+.welcome .tagline { color: var(--green-bright); font-size: 24px; font-weight: 800; margin: 34px 0 12px; }
+.welcome p { color: #c9b8aa; line-height: 1.7; margin: 0; }
+
+.logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+
+/* 알림·오류 */
+.notice { border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; background: var(--warn-bg); color: var(--warn); }
+.toast {
+  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+  background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; z-index: 10;
+}
+.loading { color: var(--muted); padding: 40px 0; text-align: center; }
+
+/* 레시피 편집 */
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.edit-row { display: grid; grid-template-columns: 1fr 90px 36px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.icon-btn { border: 0; background: var(--chip); border-radius: 10px; height: 40px; cursor: pointer; font-size: 18px; }
+
+/* ---------- 화면 구조: 한 번에 한 화면, 화면 안에서만 스크롤 ---------- */
+.app {
+  height: 100vh;
+  height: 100dvh;          /* 휴대폰 주소창 높이를 뺀 실제 화면 높이 */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;        /* 바깥(페이지 전체)은 스크롤하지 않아요 */
+}
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;        /* 내용이 길면 이 화면 안에서만 스크롤 */
+  -webkit-overflow-scrolling: touch;
+}
+.page { padding-bottom: 28px; }
+.welcome { min-height: 100%; }
+
+/* 하단 탭 바: 화면 맨 아래 고정 (스크롤 영역 밖이라 항상 보여요) */
+.tabbar {
+  position: static;
+  transform: none;
+  flex-shrink: 0;
+  max-width: none;
+}
+.toast { position: absolute; bottom: 96px; }
+
+/* 홍보글 화면 */
+.back-btn {
+  display: inline-block; margin-bottom: 10px; padding: 6px 0;
+  color: var(--muted); font-size: 15px; font-weight: 700;
+}
+.segment { display: flex; background: var(--chip); border-radius: 16px; padding: 5px; margin-bottom: 12px; }
+.segment button {
+  flex: 1; border: 0; background: none; padding: 11px 4px; border-radius: 12px;
+  font-size: 15px; font-weight: 800; color: var(--muted); cursor: pointer;
+}
+.segment button.on { background: var(--card); color: var(--dark); }
+.draft { white-space: pre-line; font-size: 16px; line-height: 1.8; border: 1px solid var(--line); padding: 20px; }
+
+/* ---------- CupFit 로고 (components/Logo.tsx) ---------- */
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: none; border: 0; padding: 0; margin: 0;
+  color: inherit; font: inherit; text-align: inherit;
+}
+.logo.large { flex-direction: column; gap: 22px; }
+.logo-text { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; }
+.logo-text.large { font-size: 52px; letter-spacing: -1px; }
+.logo.clickable { cursor: pointer; border-radius: 12px; }      /* 손가락 커서 = 누를 수 있어요 */
+.logo.clickable:hover { opacity: 0.85; }
+.logo.clickable:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+
+/* ---------- 시작 화면 버튼 아래 ---------- */
+.welcome-hint { color: #a8978a; font-size: 14px; margin: 12px 0 0 !important; }
+.welcome-sample {
+  background: none; border: 0; padding: 10px; margin-top: 8px;
+  color: var(--green-bright); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.welcome-sample:disabled { opacity: 0.6; cursor: default; }
+.welcome-error { color: #f3b7a0 !important; font-size: 14px; margin-top: 6px !important; }
+
+/* ---------- 샘플 카페 안내 띠 (홈 맨 위) ---------- */
+.sample-banner {
+  display: block; width: calc(100% + 40px); margin: -28px -20px 20px;
+  padding: 12px 20px; border: 0; background: var(--dark); color: #f7eee6;
+  font-size: 14px; text-align: center; cursor: pointer;
+}
+.sample-banner b { color: var(--green-bright); }
+
+/* =====================================================================
+   컴퓨터 레이아웃 (창 폭 1024px 이상 → <div class="app desktop">)
+   색·글꼴·카드는 위의 모바일 값을 그대로 써서 같은 브랜드로 보여요.
+   ===================================================================== */
+
+/* 모바일에서도 쓰는 틀 (모양 변화 없음) */
+.setup-card { min-height: 100%; display: flex; flex-direction: column; }
+.setup-card > .welcome { flex: 1; min-height: 0; }
+.menu-link.selected { color: var(--green); }
+.menu-link.selected .row-name { font-weight: 800; }
+
+.app.desktop { max-width: none; }
+.app.desktop .screen { background: var(--bg); }
+
+/* 상단 메뉴 바 — 스크롤 영역(.screen) 밖이라 항상 맨 위에 보여요 */
+.topbar { flex-shrink: 0; background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 68px;
+  display: flex; align-items: center; gap: 40px;
+}
+.topbar .logo-text { font-size: 22px; }
+.topbar .logo img { width: 34px; height: 34px; }
+.topnav { display: flex; height: 100%; gap: 4px; }
+.topnav a {
+  display: flex; align-items: center; padding: 0 16px; height: 100%;
+  font-size: 16px; font-weight: 800; color: var(--muted);
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.topnav a:hover { color: var(--dark); }
+.topnav a.active { color: var(--green); border-bottom-color: var(--green); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topbar-store { font-weight: 800; font-size: 15px; }
+.topbar-settings {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--chip); color: var(--dark);
+}
+.topbar-settings:hover { background: var(--mint); color: var(--green); }
+
+/* 내용: 화면은 꽉 채우고, 글·카드는 최대 1200px 가운데 */
+.app.desktop .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.app.desktop .page { padding: 32px 0 48px; }
+.app.desktop .page.narrow { max-width: 720px; margin: 0 auto; }
+.app.desktop .title { font-size: 32px; }
+.app.desktop .toast { position: fixed; bottom: 32px; }
+
+/* 샘플 띠: 컴퓨터에선 카드 모양 띠 */
+.app.desktop .sample-banner { width: 100%; margin: 0 0 20px; border-radius: 14px; }
+
+/* 홈: 카드 4개 2열 그리드 */
+.app.desktop .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.app.desktop .home-grid > .card { margin-bottom: 0; }
+.app.desktop .home-grid + .text-link { margin-top: 24px; }
+
+/* 표 + 옆 요약 카드 */
+.app.desktop .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.app.desktop .split.menu-split { grid-template-columns: 340px minmax(0, 1fr); }
+.app.desktop .side { position: sticky; top: 0; }
+.app.desktop .detail-title { margin-bottom: 14px; }
+.btn.dark.inline { width: auto; padding: 12px 20px; display: inline-block; }
+
+.table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+.table th {
+  text-align: left; color: var(--muted); font-size: 13px; font-weight: 700;
+  padding: 10px 10px; border-bottom: 1px solid var(--line);
+}
+.table td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: #faf5ef; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .bar-col { width: 34%; }
+.table .bar-col .rangebar { margin: 0; }
+.big-cell { font-size: 20px; font-weight: 800; margin-right: 2px; }
+.stepper-cell { display: inline-flex; }
+
+/* 시작·온보딩: 가운데 큰 카드 하나, 상단 메뉴 없음 */
+.app.desktop .screen.plain { display: flex; align-items: center; justify-content: center; padding: 40px; }
+.app.desktop .setup-card {
+  width: 100%; max-width: 560px; min-height: 0; margin: auto;
+  background: var(--bg); border-radius: 28px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(43, 29, 23, 0.18);
+}
+.app.desktop .setup-card > .welcome { min-height: 680px; padding-top: 40px; }
+.app.desktop .setup-card > .page { padding: 40px; }
+.app.desktop:has(.screen.plain) { background: #e6dccf; }
+
+/* =====================================================================
+   "모바일 | PC" 전환 버튼 (오른쪽 아래, 넓은 화면에서만)
+   ===================================================================== */
+.view-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 20;
+  display: flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(43, 29, 23, 0.15);
+}
+.view-toggle button {
+  border: 0; background: none; cursor: pointer; border-radius: 999px;
+  padding: 6px 12px; font-size: 12px; font-weight: 800; color: var(--muted);
+}
+.view-toggle button.on { background: var(--green); color: #fff; }
+.view-toggle button:not(.on):hover { color: var(--dark); }
+/* 전환 버튼이 마지막 내용을 가리지 않게 아래 여백 */
+.app.desktop .page { padding-bottom: 80px; }
+
+/* 넓은 화면에서 '모바일'로 볼 때: 가운데 휴대폰 + 둥근 검은 테두리 */
+body:has(.app.phone) { background: #e6dccf; }
+.app.phone {
+  width: 430px; max-width: 430px;
+  height: min(900px, calc(100dvh - 48px));
+  margin: 24px auto;
+  border: 12px solid #141010;
+  border-radius: 52px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(43, 29, 23, 0.35), inset 0 0 0 2px #2a2222;
+}
+.app.phone .tabbar { padding-bottom: 14px; }

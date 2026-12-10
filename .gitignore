@@ -1,0 +1,16 @@
+# 비밀 설정 (API 키 등) — 절대 git에 올리지 않기
+.env
+
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+.pytest_cache/
+
+# DB 파일
+*.db
+*.sqlite3
+
+# 프론트
+frontend/node_modules/
+frontend/dist/
