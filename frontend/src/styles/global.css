@@ -20,12 +20,17 @@
 html, body { margin: 0; padding: 0; background: #d9cfc5; }
 body { font-family: var(--font); color: var(--dark); -webkit-font-smoothing: antialiased; }
 button, input, select { font-family: inherit; }
+/* 휴대폰에서 누를 때 생기는 회색 깜빡임 없애기 */
+* { -webkit-tap-highlight-color: transparent; }
+/* 휴대폰을 가로로 돌려도 글자 크기가 저절로 커지지 않게 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 a { color: inherit; text-decoration: none; }
 
 /* 모바일 화면 기준: 가운데 390px 폭 */
 .app {
   max-width: 430px;
   min-height: 100vh;
+  min-height: 100dvh; /* 휴대폰 주소창을 뺀 실제 화면 높이 */
   margin: 0 auto;
   background: var(--bg);
   position: relative;
@@ -132,11 +137,12 @@ a { color: inherit; text-decoration: none; }
   width: 100%; padding: 15px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card);
   font-size: 16px; color: var(--dark);
 }
-.input.small { padding: 10px; font-size: 15px; }
+/* 16px보다 작으면 아이폰이 입력칸을 누를 때 화면을 확대해요 */
+.input.small { padding: 10px; font-size: 16px; }
 
 /* 시작 화면 */
 .welcome {
-  background: var(--dark); color: #f7eee6; min-height: 100vh; padding: 0 24px 40px;
+  background: var(--dark); color: #f7eee6; min-height: 100vh; min-height: 100dvh; padding: 0 24px calc(40px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; text-align: center;
 }
 .welcome .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -211,7 +217,7 @@ a { color: inherit; text-decoration: none; }
 .logo-text { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; }
 .logo-text.large { font-size: 52px; letter-spacing: -1px; }
 .logo.clickable { cursor: pointer; border-radius: 12px; }      /* 손가락 커서 = 누를 수 있어요 */
-.logo.clickable:hover { opacity: 0.85; }
+@media (hover: hover) { .logo.clickable:hover { opacity: 0.85; } }
 .logo.clickable:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 
 /* ---------- 시작 화면 버튼 아래 ---------- */
@@ -259,7 +265,7 @@ a { color: inherit; text-decoration: none; }
   font-size: 16px; font-weight: 800; color: var(--muted);
   border-bottom: 3px solid transparent; margin-bottom: -1px;
 }
-.topnav a:hover { color: var(--dark); }
+@media (hover: hover) { .topnav a:hover { color: var(--dark); } }
 .topnav a.active { color: var(--green); border-bottom-color: var(--green); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .topbar-store { font-weight: 800; font-size: 15px; }
@@ -355,9 +361,17 @@ body:has(.app.phone) { background: #e6dccf; }
   border: 0; padding: 0; margin: 0; background: var(--dark); cursor: pointer;
 }
 .splash img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* 컴퓨터: 가운데에 휴대폰 비율로 */
-.app.desktop .setup-card:has(> .splash) { width: auto; max-width: none; background: var(--dark); }
-.app.desktop .setup-card > .splash { height: min(86vh, 900px); width: auto; aspect-ratio: 780 / 1688; flex: none; }
+/* 컴퓨터: 화면 전체를 01의 에스프레소색으로 채우고, 사진은 늘리지 않고 화면 높이에 맞춰 가운데에 */
+.screen.splash-screen {
+  background: #2B1D17; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.screen.splash-screen > .splash {
+  flex: none; width: auto; min-height: 0;
+  height: calc(100% - 48px); max-height: 1100px; aspect-ratio: 780 / 1688;
+  background: transparent; border-radius: 40px; overflow: hidden;
+}
+.screen.splash-screen > .splash img { object-fit: contain; }
 
 /* =====================================================================
    시작 화면 (/start)
@@ -433,3 +447,6 @@ body:has(.app.phone) { background: #e6dccf; }
 
 /* 백엔드 연결 안 됨 안내 띠 (누를 수 없음) */
 .sample-banner.offline { cursor: default; }
+
+/* 안내 띠(토스트)가 아이폰 아래 홈 막대에 가리지 않게 */
+.toast { margin-bottom: env(safe-area-inset-bottom); }

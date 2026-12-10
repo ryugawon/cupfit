@@ -180,6 +180,29 @@ describe("컴퓨터 화면 내용", () => {
     expect(path()).toBe("/home");
   });
 
+  it("첫 화면(/): 시안 01 사진을 화면 전체 에스프레소 배경 위에, 카드·메뉴 없이", () => {
+    localStorage.clear();
+    open("/");
+    expect(document.querySelector(".splash-screen > .splash img")).toHaveAttribute("src", "/splash.png");
+    expect(document.querySelector(".setup-card")).toBeNull();
+    expect(topNav()).toBeNull();
+    expect(bottomNav()).toBeNull();
+  });
+
+  it("첫 화면(/): 01을 누르면 바로 넘어가요 (처음 쓰는 사람 → 시작 화면)", () => {
+    localStorage.clear();
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
+    expect(path()).toBe("/start");
+  });
+
+  it("첫 화면(/): 온보딩을 끝낸 사람은 01을 누르면 홈으로", () => {
+    localStorage.setItem("cupfit.onboarded", "1");
+    open("/");
+    fireEvent.click(screen.getByRole("button", { name: /CupFit 첫 화면/ }));
+    expect(path()).toBe("/home");
+  });
+
   it("시작 화면: 화면 전체를 채우는 인트로, 상단 메뉴 없음", () => {
     localStorage.clear();
     open("/start");

@@ -41,7 +41,7 @@ export default function SalesUploader({ onSaved, buttonLabel }: { onSaved: (s: S
   return (
     <>
       <label className="dropzone">
-        <input type="file" accept=".xlsx,.xls" onChange={(e) => choose(e.target.files?.[0])} aria-label="판매 엑셀 파일 선택" />
+        <input type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onChange={(e) => choose(e.target.files?.[0])} aria-label="판매 엑셀 파일 선택" />
         <div style={{ fontSize: 40 }}>📄</div>
         {file ? (
           <>

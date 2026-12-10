@@ -43,6 +43,13 @@ function PlainLayout() {
   return <main className={`screen plain${useFadeInClass()}`}><div className="setup-card"><Outlet /></div></main>;
 }
 
+/** 첫 화면(시안 01): PC는 화면 전체를 01의 에스프레소색으로 채우고 사진을 가운데 크게, 모바일은 그대로 */
+function SplashScreen() {
+  const desktop = useIsDesktop();
+  if (desktop) return <main className="screen splash-screen"><Splash /></main>;
+  return <main className="screen plain"><div className="setup-card"><Splash /></div></main>;
+}
+
 /** 시작 화면: PC는 화면 전체를 채우는 인트로, 모바일은 지금 모습 그대로 */
 function StartScreen() {
   const desktop = useIsDesktop();
@@ -93,9 +100,9 @@ export default function App() {
     <ViewContext.Provider value={view}>
     <div className={className}>
       <Routes>
+        <Route path="/" element={<SplashScreen />} />
         <Route path="/start" element={<StartScreen />} />
         <Route element={<PlainLayout />}>
-          <Route path="/" element={<Splash />} />
           <Route path="/onboarding/menu" element={<OnboardingMenus />} />
           <Route path="/onboarding/upload" element={<OnboardingSales />} />
         </Route>
