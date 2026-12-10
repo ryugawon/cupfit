@@ -43,9 +43,10 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /cupfit/
-          # 백엔드를 올리면 저장소 Settings → Secrets and variables → Actions → Variables 에
-          # VITE_API_URL 을 추가하세요. 비어 있으면 샘플 카페(하윤커피)로 보여요.
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          # 백엔드(Render) 주소. 비밀 값이 아니라서 여기 적어 둬요.
+          # 바꾸려면 저장소 Settings → Secrets and variables → Actions → Variables 에 VITE_API_URL 을 넣으면 그 값이 우선해요.
+          # 서버에 연결이 안 되면 샘플 카페(하윤커피)로 보여요.
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://cupfit-api.onrender.com' }}
 
       # 새로고침 404 막기: GitHub Pages는 없는 주소에 404.html 을 보여주니,
       # 앱(index.html)을 404.html 로도 복사해 두면 /cupfit/home 에서 새로고침해도 앱이 떠요
