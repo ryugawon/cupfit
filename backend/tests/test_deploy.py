@@ -24,3 +24,11 @@ def test_snapshot_has_every_screen():
     assert r["/api/briefing"]["tomorrow_label"] == "12.12 (토)"
     assert len([p for p in r if p.startswith("/api/menus/")]) == 10
     assert snap["ingredients_by_menu"]
+
+
+def test_database_url_uses_psycopg_driver():
+    from app.config import Settings
+
+    assert Settings(database_url="postgres://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+    assert Settings(database_url="postgresql://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+    assert Settings(database_url="sqlite:///x.db").database_url == "sqlite:///x.db"

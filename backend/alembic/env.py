@@ -27,7 +27,8 @@ target_metadata = Base.metadata
 
 # alembic.ini에 주소가 비어 있으면 .env(설정)의 DATABASE_URL을 써요
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", settings.database_url)
+    # 비밀번호에 % 가 있으면 설정 파일 문법과 겹쳐서 %% 로 바꿔 넣어요
+    config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

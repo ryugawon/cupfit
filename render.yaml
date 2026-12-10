@@ -1,0 +1,30 @@
+# Render(https://render.com) 배포 설정 — 백엔드(FastAPI) + PostgreSQL DB
+# Render 화면에서 New → Blueprint → 이 저장소를 고르면 이 파일대로 만들어져요.
+services:
+  - type: web
+    name: cupfit-api
+    runtime: python
+    plan: free
+    region: singapore # 한국에서 가장 가까운 곳
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # 서버가 켜질 때 표 구조(Alembic)를 자동으로 맞춰요
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cupfit-db
+          property: connectionString
+      # 이 주소의 화면(GitHub Pages)에서만 API를 부를 수 있어요
+      - key: CORS_ORIGINS
+        value: https://ryugawon.github.io
+
+databases:
+  - name: cupfit-db
+    plan: free
+    region: singapore
+    databaseName: cupfit
+    user: cupfit

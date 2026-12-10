@@ -61,8 +61,21 @@ export function Progress({ step, total }: { step: number; total: number }) {
   );
 }
 
+/** 3초 넘게 걸리면 덧붙이는 안내 (무료 서버는 쉬다가 깨어나는 데 최대 1분쯤 걸려요) */
+export const SLOW_LOADING_MS = 3000;
+
 export function Loading() {
-  return <p className="loading">불러오는 중…</p>;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_LOADING_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p className="loading" role="status">
+      불러오는 중…
+      {slow && <><br /><small>서버를 깨우는 중이에요. 처음 열 때는 1분쯤 걸릴 수 있어요.</small></>}
+    </p>
+  );
 }
 
 export function ErrorNote({ message }: { message: string }) {

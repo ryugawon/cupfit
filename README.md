@@ -93,6 +93,19 @@ cd C:\Users\User\cupfit\backend
 | 원두(주 1회 거래처) | 7일치 필요량 기준, "N일 뒤 소진 예상" 표시 |
 | 정확도 | 최근 7영업일을 그날 기준으로 다시 예측해 본 결과: 100 × (1 − 오차 합 ÷ 실제 합) |
 
+## 배포: 백엔드 (Render)
+
+`render.yaml`에 백엔드(FastAPI)와 PostgreSQL DB 설정이 들어 있어요.
+
+1. https://render.com 에 GitHub 계정으로 가입해요.
+2. **New → Blueprint**를 누르고 `ryugawon/cupfit` 저장소를 골라 **Apply**를 눌러요. 그러면 `cupfit-api`(서버)와 `cupfit-db`(DB)가 만들어져요.
+3. 배포가 끝나면 `https://cupfit-api-xxxx.onrender.com` 같은 서버 주소가 생겨요. 뒤에 `/api/health`를 붙여 열었을 때 `{"ok":true}`가 나오면 성공이에요.
+4. GitHub 저장소 **Settings → Secrets and variables → Actions → Variables**에서 `VITE_API_URL`에 그 주소(끝에 `/` 없이)를 넣고, **Actions**에서 Pages 배포를 다시 돌려요.
+
+- 무료 서버는 15분 동안 아무도 안 쓰면 잠들어요. 다음 접속 때 깨어나는 데 1분쯤 걸려요. 그동안 화면에는 "서버를 깨우는 중이에요"라고 나와요.
+- 무료 DB는 만든 지 30일 뒤에 만료돼요. 계속 쓰려면 유료로 바꾸거나 다른 무료 PostgreSQL(예: Neon)로 옮기고 `DATABASE_URL`만 바꾸면 돼요.
+- 로그인 기능이 없어서, 사이트에 들어오는 **모든 사람이 같은 가게 데이터 하나를 함께** 써요.
+
 ## 배포: GitHub Pages (프론트엔드만)
 
 주소: https://ryugawon.github.io/cupfit/

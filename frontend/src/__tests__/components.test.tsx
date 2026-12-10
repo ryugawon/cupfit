@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
-import { RangeBar, Stepper } from "../components/ui";
+import { describe, expect, it, vi } from "vitest";
+import { Loading, RangeBar, SLOW_LOADING_MS, Stepper } from "../components/ui";
 
 function StepperHarness() {
   const [v, setV] = useState(1);
@@ -27,5 +27,20 @@ describe("RangeBar (예측 범위 막대)", () => {
     expect(screen.getByTestId("band").style.left).toBe("60%");
     expect(screen.getByTestId("band").style.width).toBe("15%");
     expect(screen.getByTestId("mark").style.left).toBe("70%");
+  });
+});
+
+describe("불러오는 중 안내", () => {
+  it("3초가 넘으면 '서버를 깨우는 중' 안내를 덧붙여요", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<Loading />);
+      expect(screen.getByRole("status")).toHaveTextContent("불러오는 중…");
+      expect(screen.queryByText(/서버를 깨우는 중/)).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(SLOW_LOADING_MS); });
+      expect(screen.getByText(/서버를 깨우는 중이에요/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -6,6 +6,7 @@ API 키 같은 비밀 값은 코드에 쓰지 말고 반드시 .env 에만 넣�
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -22,6 +23,15 @@ class Settings(BaseSettings):
     # 프론트 주소(다른 주소에서 이 API를 불러도 되는 곳). 쉼표로 여러 개.
     # 예: CORS_ORIGINS=https://cupfit.vercel.app,http://localhost:5173
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Render 같은 곳은 postgres:// 주소를 줘요. SQLAlchemy가 쓰는 드라이버(psycopg) 이름으로 바꿔요."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
