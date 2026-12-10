@@ -1,16 +1,19 @@
 # 비밀 설정 (API 키 등) — 절대 git에 올리지 않기
 .env
-
-# Python
-__pycache__/
-*.pyc
-backend/.venv/
-.pytest_cache/
+.env.*
+!.env.example
 
 # DB 파일
 *.db
 *.sqlite3
 
-# 프론트
-frontend/node_modules/
-frontend/dist/
+# 설치 폴더·빌드 결과 (어느 폴더에 있든 제외)
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Vercel 로컬 설정
+.vercel/

@@ -43,9 +43,12 @@ docs/       PLAN.md(단계별 계획), screens/(화면 시안)
 - 백엔드 테스트: `cd backend` → `.venv\Scripts\python -m pytest`
 - 프론트 테스트: `cd frontend` → `npm test` / 타입 검사·빌드: `npm run build`
 - 가짜 판매 엑셀 다시 만들기: `cd backend` → `.venv\Scripts\python -m scripts.make_sample_sales`
+- 샘플 화면 데이터(프론트만 배포할 때 쓰는 JSON) 다시 만들기: `cd backend` → `.venv\Scripts\python -m scripts.export_demo_snapshot`
 - 표 구조를 바꾼 뒤: `cd backend` → `.venv\Scripts\alembic revision --autogenerate -m "설명"` (서버를 켜면 자동 적용)
 
 ## 알아둘 점
+- 배포: 프론트엔드만 Vercel (Root `frontend`, Build `npm run build`, Output `dist`). 백엔드 주소는 `VITE_API_URL`, 연결이 안 되면 `src/demo/sample-snapshot.json`(백엔드가 계산해 둔 값)으로 보여준다. 브라우저에서 숫자를 새로 계산하지 않는다.
+- 실행 중인 Vite/uvicorn이 파일을 반쯤 쓰인 상태로 읽을 수 있으니, 큰 파일은 임시 파일에 쓴 뒤 한 번에 바꿔치기한다.
 - 이 PC는 `python` 명령이 PATH에 없다. 가상환경의 `backend\.venv\Scripts\python`을 직접 쓴다.
 - `alembic.ini`에는 한글을 쓰지 않는다 (Windows 기본 인코딩 cp949로 읽혀서 오류가 난다).
 - 터미널에서 파이썬 출력 한글이 깨지면 `PYTHONUTF8=1`을 붙인다.

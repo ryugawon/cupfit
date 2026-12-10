@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'cupfit.db').as_posix()}"
     # 비워두면 실제 오늘 날짜를 씁니다. 시연·테스트용으로 날짜를 고정할 때만 채우세요.
     cupfit_today: date | None = None
+    # 프론트 주소(다른 주소에서 이 API를 불러도 되는 곳). 쉼표로 여러 개.
+    # 예: CORS_ORIGINS=https://cupfit.vercel.app,http://localhost:5173
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_DIR / ".env", env_file_encoding="utf-8", extra="ignore"

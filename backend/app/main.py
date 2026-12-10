@@ -6,6 +6,9 @@ API 문서: http://localhost:8000/docs  ← 브라우저로 열면 모든 API를
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import settings
 
 from app.routers import briefing, forecast, inventory, menus, orders, promo, sales, sample
 
@@ -20,6 +23,14 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="CupFit API", lifespan=lifespan)
+
+# 프론트를 다른 주소(예: Vercel)에 올리면, 브라우저가 허락된 주소에서만 API를 부르게 해요
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/api/health")

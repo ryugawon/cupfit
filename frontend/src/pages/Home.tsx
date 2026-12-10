@@ -21,7 +21,7 @@ export function HomeView({ data, onAdopt, toast, clearToast }: {
   const leftover = data.leftovers[0];
   return (
     <div className="page">
-      {data.is_sample && <SampleBanner />}
+      {data.offline ? <OfflineBanner /> : data.is_sample && <SampleBanner />}
       <div className="logo-row"><Logo /></div>
       <p className="eyebrow">{data.store_name ? `${data.store_name} 사장님, ` : ""}오늘도 수고하셨어요</p>
       <h1 className="title" style={{ marginBottom: 16 }}>내일 준비, 딱 맞게</h1>
@@ -119,6 +119,11 @@ export function HomeView({ data, onAdopt, toast, clearToast }: {
       {toast && clearToast && <Toast message={toast} onDone={clearToast} />}
     </div>
   );
+}
+
+/** 백엔드에 연결되지 않아 샘플로 보는 중일 때 (눌러도 아무 일 없음) */
+function OfflineBanner() {
+  return <div className="sample-banner offline" role="status">서버에 연결되지 않아 <b>샘플 카페</b>로 보는 중이에요</div>;
 }
 
 /** 샘플 카페로 보는 중일 때 홈 맨 위에 보이는 띠. 누르면 샘플을 지우고 내 가게 설정을 시작해요. */

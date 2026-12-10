@@ -1,16 +1,41 @@
 // 백엔드(FastAPI) 호출 함수 모음. 화면에서는 이 함수들만 쓰면 돼요.
+//
+// 서버 주소: 환경변수 VITE_API_URL (예: https://cupfit-api.example.com)
+//   - 비워두면 같은 주소의 /api 로 요청해요 (개발할 땐 Vite가 백엔드로 넘겨줘요)
+// 백엔드에 연결되지 않으면 샘플 카페(하윤커피) 데이터로 보여줘요 → src/demo/demoApi.ts
+import { demoRequest } from "../demo/demoApi";
+import { ApiError } from "./errors";
 import type {
   Briefing, Forecast, Ingredient, Inventory, MenuDetail, MenuSummary, Orders, Promo, SalesSummary, Status,
 } from "./types";
 
-export class ApiError extends Error {}
+export { ApiError };
+
+/** 서버 주소 (끝의 / 는 떼요) */
+export const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+
+// 배포했는데 서버 주소가 없으면 처음부터 샘플 모드
+let offline = import.meta.env.PROD && !API_BASE;
+
+/** 지금 샘플 모드(백엔드 연결 안 됨)인지 */
+export const isOffline = () => offline;
+
+/** 백엔드가 아닌 곳이 대답했는지 (예: Vercel이 /api 주소에 index.html 을 돌려준 경우) */
+const notBackend = (res: Response) =>
+  !(res.headers.get("content-type") ?? "").includes("application/json");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (offline) return demoRequest<T>(path, init);
   let res: Response;
   try {
-    res = await fetch(path, init);
+    res = await fetch(API_BASE + path, init);
   } catch {
-    throw new ApiError("서버에 연결할 수 없어요. 백엔드가 켜져 있는지 확인해 주세요.");
+    offline = true; // 서버가 꺼져 있거나 주소가 틀림 → 샘플로
+    return demoRequest<T>(path, init);
+  }
+  if (notBackend(res)) {
+    offline = true;
+    return demoRequest<T>(path, init);
   }
   if (!res.ok) {
     let message = `요청이 실패했어요 (${res.status})`;

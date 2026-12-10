@@ -7,6 +7,7 @@ export type Status = {
   last_sales_date: string | null;
   today: string;
   is_sample: boolean;
+  offline?: boolean; // 백엔드 연결이 안 돼서 샘플 데이터로 보는 중
 };
 
 export type MenuSummary = {
@@ -129,6 +130,7 @@ export type Orders = {
 export type Briefing = {
   store_name: string;
   is_sample: boolean;
+  offline?: boolean;
   today: string;
   tomorrow: string;
   tomorrow_label: string;

@@ -93,6 +93,37 @@ cd C:\Users\User\cupfit\backend
 | 원두(주 1회 거래처) | 7일치 필요량 기준, "N일 뒤 소진 예상" 표시 |
 | 정확도 | 최근 7영업일을 그날 기준으로 다시 예측해 본 결과: 100 × (1 − 오차 합 ÷ 실제 합) |
 
+## 배포: GitHub + Vercel (프론트엔드만)
+
+### Vercel 설정값
+
+| 항목 | 값 |
+|---|---|
+| Root Directory (프론트엔드 폴더) | `frontend` |
+| Framework Preset | `Vite` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` (기본값) |
+| Environment Variable (선택) | `VITE_API_URL` = 백엔드 주소 (끝에 `/` 없이) |
+
+- `frontend/vercel.json`이 모든 주소를 `index.html`로 보내서, `/home` 같은 주소에서 새로고침해도 404가 나지 않아요.
+- `VITE_API_URL`을 비워두거나 백엔드에 연결되지 않으면 **샘플 카페(하윤커피)** 데이터로 보여요. 홈 맨 위에 "서버에 연결되지 않아 샘플 카페로 보는 중이에요"라고 표시되고, 저장 기능은 동작하지 않아요.
+- `VITE_`로 시작하는 값은 화면 코드에 그대로 들어가 누구나 볼 수 있어요. API 키 같은 비밀 값은 넣지 마세요.
+
+### 샘플 데이터 다시 만들기
+
+샘플 화면 데이터(`frontend/src/demo/sample-snapshot.json`)는 백엔드가 계산한 값을 저장해 둔 거예요. 날짜가 만든 날 기준으로 고정되니, 새 날짜로 바꾸려면 다시 만들고 커밋하세요.
+
+```powershell
+cd C:\Users\User\cupfit\backend
+.venv\Scripts\python -m scripts.export_demo_snapshot
+```
+
+### 나중에 백엔드도 올리면
+
+1. 백엔드를 올린 곳의 환경변수에 `CORS_ORIGINS=https://내-프론트-주소.vercel.app` 를 넣어요 (프론트 주소에서 오는 요청만 허용).
+2. Vercel 환경변수 `VITE_API_URL`에 백엔드 주소를 넣고 다시 배포해요.
+
 ## PostgreSQL로 옮기기 (나중에)
 
 1. `pip install "psycopg[binary]"`
