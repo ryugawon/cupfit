@@ -206,7 +206,7 @@ describe("컴퓨터 화면 내용", () => {
   it("시작 화면: 화면 전체를 채우는 인트로, 상단 메뉴 없음", () => {
     localStorage.clear();
     open("/start");
-    expect(document.querySelector(".intro-screen > .intro")).not.toBeNull();
+    expect(document.querySelector(".start-screen > .intro")).not.toBeNull();
     expect(document.querySelector(".setup-card")).toBeNull(); // 카드가 아니라 전체 화면
     expect(topNav()).toBeNull();
     expect(bottomNav()).toBeNull();

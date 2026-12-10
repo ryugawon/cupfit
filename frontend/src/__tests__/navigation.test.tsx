@@ -175,10 +175,10 @@ describe("로고가 들어간 실제 화면", () => {
     expect(await screen.findByRole("button", { name: "CupFit 홈으로" })).toBeInTheDocument();
   });
 
-  it("시작 화면 로고를 눌러도 /start 에 그대로", () => {
+  it("시작 화면 로고는 홈으로 가는 링크가 아니에요 (누르면 화면 전체처럼 시작)", () => {
     localStorage.clear();
     open("/start");
-    fireEvent.click(screen.getByLabelText("CupFit"));
+    expect(screen.queryByRole("button", { name: "CupFit 홈으로" })).toBeNull();
     expect(path()).toBe("/start");
   });
 });

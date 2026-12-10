@@ -1,17 +1,34 @@
-// 화면 01: 시작 화면
-//   - PC(1024px 이상): 전체 화면 인트로. 누르면 왼쪽 위(상단 로고 자리)로 빨려 들어가며 사라져요.
-//   - 모바일: 지금 모습 그대로. 누르면 페이드아웃만 해요.
-import type { MouseEvent } from "react";
-import Logo from "../components/Logo";
+// 화면 01: 시작 화면 (/start) — 시안 01을 이미지 없이 HTML/CSS로 그려요.
+//   - 휴대폰·컴퓨터·휴대폰 프레임 어디서든 그 화면에 딱 맞게 꽉 차요 (스크롤 없음).
+//     배치는 CSS(global.css '시작 화면')가 화면 상자 크기를 보고 정해요:
+//       세로 휴대폰 = 위 로고 · 가운데 문구 · 아래 버튼
+//       넓은 화면(1024px 이상) = 가운데 크게, 버튼 360px
+//       높이가 낮은 가로 화면 = 왼쪽 로고 · 오른쪽 문구와 버튼 (2단)
+//   - PC: 누르면 왼쪽 위(상단 로고 자리)로 빨려 들어가며 사라져요. 맨 아래 "아무 곳이나 눌러서 시작".
+//   - 모바일: 누르면 페이드아웃.
+import { useEffect, type MouseEvent } from "react";
 import { useIntroExit, type IntroExit } from "../lib/useIntroExit";
 import { useIsDesktop } from "../lib/useIsDesktop";
 
 export const DESKTOP_EXIT_MS = 700; // PC: 빨려 들어가는 효과 0.7초
 export const MOBILE_EXIT_MS = 400; // 모바일: 페이드아웃 0.4초
+const START_BG = "#2B1D16";
 
 export default function Welcome() {
   const desktop = useIsDesktop();
+  useBrowserBarColor(START_BG);
   return desktop ? <DesktopIntro /> : <MobileWelcome />;
+}
+
+/** 시작 화면에 있는 동안 휴대폰 브라우저 위쪽 막대 색을 배경색과 같게 */
+function useBrowserBarColor(color: string) {
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const before = meta.content;
+    meta.content = color;
+    return () => { meta.content = before; };
+  }, [color]);
 }
 
 /** 버튼 클릭이 '화면 전체 클릭'으로 한 번 더 실행되지 않게 */
@@ -20,15 +37,30 @@ const only = (action: () => void) => (e: MouseEvent) => {
   action();
 };
 
-function Actions({ exit, className }: { exit: IntroExit; className?: string }) {
+type Parts = { exit: IntroExit; desc: React.ReactNode; rise: boolean };
+
+/** 휴대폰·PC가 함께 쓰는 시작 화면 내용 (로고 → 문구 → 버튼) */
+function StartContent({ exit, desc, rise }: Parts) {
+  const r = (n: number) => (rise ? ` rise rise-${n}` : "");
   return (
-    <div className={className}>
-      <button type="button" className="btn primary" onClick={only(exit.start)}>내일 몇 개 구울지 알아보기</button>
-      <p className="welcome-hint">판매 엑셀만 있으면 3분이면 돼요</p>
-      <button type="button" className="welcome-sample" onClick={only(exit.startSample)} disabled={exit.leaving}>
-        샘플 카페로 먼저 둘러보기 ›
-      </button>
-      {exit.error && <p className="welcome-error" role="alert">{exit.error}</p>}
+    <div className="start-inner">
+      <div className={`start-brand${r(1)}`}>
+        <CupIllustration />
+        <h1 className="start-title"><span className="cup">Cup</span><span className="fit">Fit</span></h1>
+        <p className="start-sub">카페 생산·발주 비서</p>
+      </div>
+      <div className={`start-copy${r(2)}`}>
+        <p className="start-tagline">감 말고, 내일 몇 개.</p>
+        <p className="start-desc">{desc}</p>
+      </div>
+      <div className={`start-actions${r(3)}`}>
+        <button type="button" className="btn primary" onClick={only(exit.start)}>내일 몇 개 구울지 알아보기</button>
+        <p className="welcome-hint">판매 엑셀만 있으면 3분이면 돼요</p>
+        <button type="button" className="welcome-sample" onClick={only(exit.startSample)} disabled={exit.leaving}>
+          샘플 카페로 먼저 둘러보기 ›
+        </button>
+        {exit.error && <p className="welcome-error" role="alert">{exit.error}</p>}
+      </div>
     </div>
   );
 }
@@ -36,37 +68,21 @@ function Actions({ exit, className }: { exit: IntroExit; className?: string }) {
 /** PC 전체 화면 인트로 */
 function DesktopIntro() {
   const exit = useIntroExit(DESKTOP_EXIT_MS);
-  const classes = ["intro", exit.leaving ? "leaving" : "", exit.reducedMotion ? "reduced-motion" : ""].join(" ").trim();
+  const classes = ["start intro", exit.leaving ? "leaving" : "", exit.reducedMotion ? "reduced-motion" : ""].join(" ").trim();
   return (
     <div className={classes} onClick={exit.start} data-testid="intro">
-      <div className="intro-center">
-        <div className="rise rise-1">
-          <CupIllustration />
-          <h1 className="intro-title"><span className="cup">Cup</span><span className="fit">Fit</span></h1>
-        </div>
-        <div className="rise rise-2">
-          <p className="intro-tagline">감 말고, 내일 몇 개.</p>
-          <p className="intro-desc">판매 기록으로 내일 굽기·발주 수량을 매일 저녁 알려드려요</p>
-        </div>
-        <Actions exit={exit} className="rise rise-3 intro-actions" />
-      </div>
+      <StartContent exit={exit} rise desc="판매 기록으로 내일 굽기·발주 수량을 매일 저녁 알려드려요" />
       <p className="intro-tap">아무 곳이나 눌러서 시작</p>
     </div>
   );
 }
 
-/** 모바일 시작 화면 (지금 모습 그대로 + 누르면 페이드아웃) */
+/** 모바일 시작 화면 (누르면 페이드아웃) */
 function MobileWelcome() {
   const exit = useIntroExit(MOBILE_EXIT_MS);
   return (
-    <div className={`welcome${exit.leaving ? " leaving fade" : ""}`} onClick={exit.start} data-testid="intro">
-      <div className="center">
-        <h1 style={{ margin: "0 0 6px" }}><Logo variant="large" /></h1>
-        <p style={{ fontSize: 18 }}>카페 생산·발주 비서</p>
-        <p className="tagline">감 말고, 내일 몇 개.</p>
-        <p>매일 저녁, 내일 굽기 수량과<br />발주 리스트를 한 화면에 정리해 드려요</p>
-      </div>
-      <Actions exit={exit} className="welcome-actions" />
+    <div className={`start mobile${exit.leaving ? " leaving fade" : ""}`} onClick={exit.start} data-testid="intro">
+      <StartContent exit={exit} rise={false} desc={<>매일 저녁, 내일 굽기 수량과<br />발주 리스트를 한 화면에 정리해 드려요</>} />
     </div>
   );
 }
@@ -74,7 +90,7 @@ function MobileWelcome() {
 /** 시안 01의 컵 그림 (김 + 속도선 + 커피 + 초록 선) */
 function CupIllustration() {
   return (
-    <svg className="intro-cup" viewBox="0 0 120 120" role="img" aria-label="CupFit 컵 아이콘">
+    <svg className="start-cup" viewBox="0 0 120 120" role="img" aria-label="CupFit 컵 아이콘">
       {/* 김 */}
       <path d="M52 14c-4 5 4 8 0 13M66 14c-4 5 4 8 0 13" fill="none" stroke="#F7EFE5" strokeWidth="3.5" strokeLinecap="round" />
       {/* 속도선 */}

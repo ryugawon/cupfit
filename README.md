@@ -93,6 +93,19 @@ cd C:\Users\User\cupfit\backend
 | 원두(주 1회 거래처) | 7일치 필요량 기준, "N일 뒤 소진 예상" 표시 |
 | 정확도 | 최근 7영업일을 그날 기준으로 다시 예측해 본 결과: 100 × (1 − 오차 합 ÷ 실제 합) |
 
+## 시작 화면 크기 맞춤 검사
+
+시작 화면(/start)이 휴대폰·태블릿·PC 크기에서 스크롤 없이 꽉 차고 버튼이 다 보이는지, 이 컴퓨터의 Edge(또는 Chrome)로 실제로 그려서 재요.
+
+```powershell
+cd C:\Users\User\cupfit\frontend
+npm run dev            # 다른 창에서 켜 두기
+npm run test:layout
+```
+
+검사 크기: 360×640, 390×844, 430×932, 844×390(가로), 1024×768, 1440×900, 1920×1080, PC 속 '모바일' 휴대폰 프레임.
+브라우저에서 http://localhost:5173/e2e/start-layout.html 을 열어도 결과가 보여요.
+
 ## 배포: 백엔드 (Render)
 
 `render.yaml`에 백엔드(FastAPI)와 PostgreSQL DB 설정이 들어 있어요.

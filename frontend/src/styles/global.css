@@ -140,16 +140,7 @@ a { color: inherit; text-decoration: none; }
 /* 16px보다 작으면 아이폰이 입력칸을 누를 때 화면을 확대해요 */
 .input.small { padding: 10px; font-size: 16px; }
 
-/* 시작 화면 */
-.welcome {
-  background: var(--dark); color: #f7eee6; min-height: 100vh; min-height: 100dvh; padding: 0 24px calc(40px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; text-align: center;
-}
-.welcome .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.welcome h1 { font-size: 52px; font-weight: 900; margin: 22px 0 6px; letter-spacing: -1px; }
 .logo-text span { color: var(--green-bright); }
-.welcome .tagline { color: var(--green-bright); font-size: 24px; font-weight: 800; margin: 34px 0 12px; }
-.welcome p { color: #c9b8aa; line-height: 1.7; margin: 0; }
 
 .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
 
@@ -183,7 +174,6 @@ a { color: inherit; text-decoration: none; }
   -webkit-overflow-scrolling: touch;
 }
 .page { padding-bottom: 28px; }
-.welcome { min-height: 100%; }
 
 /* 하단 탭 바: 화면 맨 아래 고정 (스크롤 영역 밖이라 항상 보여요) */
 .tabbar {
@@ -244,7 +234,6 @@ a { color: inherit; text-decoration: none; }
 
 /* 모바일에서도 쓰는 틀 (모양 변화 없음) */
 .setup-card { min-height: 100%; display: flex; flex-direction: column; }
-.setup-card > .welcome { flex: 1; min-height: 0; }
 .menu-link.selected { color: var(--green); }
 .menu-link.selected .row-name { font-weight: 800; }
 
@@ -318,7 +307,6 @@ a { color: inherit; text-decoration: none; }
   background: var(--bg); border-radius: 28px; overflow: hidden;
   box-shadow: 0 20px 60px rgba(43, 29, 23, 0.18);
 }
-.app.desktop .setup-card > .welcome { min-height: 680px; padding-top: 40px; }
 .app.desktop .setup-card > .page { padding: 40px; }
 .app.desktop:has(.screen.plain) { background: #e6dccf; }
 
@@ -374,46 +362,122 @@ body:has(.app.phone) { background: #e6dccf; }
 .screen.splash-screen > .splash img { object-fit: contain; }
 
 /* =====================================================================
-   시작 화면 (/start)
+   시작 화면 (/start) — 시안 01을 HTML/CSS로, 어떤 화면이든 꽉 차게 (스크롤 없음)
+   크기·배치 기준은 창이 아니라 '시작 화면 상자'(container query, 단위 cqw·cqh)예요.
+   그래서 PC 화면 속 '모바일' 휴대폰 프레임 안에서도 프레임에 딱 맞아요.
    ===================================================================== */
-.welcome-actions { display: flex; flex-direction: column; align-items: center; }
-.welcome-actions .btn { width: 100%; }
+html:has(.start-screen), body:has(.start-screen) { background: #2B1D16; } /* 끝까지 같은 배경 */
+body:has(.app.phone) { background: #e6dccf; }                              /* 휴대폰 프레임일 땐 바깥은 그대로 */
+.app:not(.phone):has(.start-screen) { max-width: none; }                   /* 가로로 돌린 휴대폰도 폭 전체 */
+.screen.start-screen { overflow: hidden; background: #2B1D16; }
+
+.start {
+  position: relative; width: 100%; height: 100%; /* .app 높이가 100dvh 라서 주소창이 움직여도 딱 맞아요 */
+  container: start / size;
+  background: #2B1D16; color: #F7EFE5; text-align: center;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  overflow: hidden;
+}
+/* 아이폰 노치·아래 홈 막대(safe-area)를 피해서 여백 */
+.start-inner {
+  height: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(20px, calc(env(safe-area-inset-bottom) + 12px))
+    max(24px, env(safe-area-inset-left));
+}
+
+/* ---------- 기본 = 세로 휴대폰: 위 로고 · 가운데 문구 · 아래(엄지 자리) 버튼 ---------- */
+.start-brand { margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+.start-cup { display: block; width: clamp(72px, 15cqh, 132px); height: auto; aspect-ratio: 1; }
+.start-title {
+  font-family: "Poppins", var(--font); font-weight: 700; line-height: 1; letter-spacing: -0.03em;
+  font-size: clamp(44px, 14cqw, 72px); margin: clamp(10px, 2.6cqh, 26px) 0 0;
+}
+.start-title .cup { color: #F7EFE5; }
+.start-title .fit { color: #3DDC97; }
+.start-sub { margin: clamp(6px, 1.4cqh, 14px) 0 0; font-size: clamp(15px, 4.4cqw, 19px); color: rgba(247, 239, 229, 0.82); }
+.start-copy { margin-top: clamp(20px, 6cqh, 56px); margin-bottom: auto; }
+.start-tagline { margin: 0; color: #3DDC97; font-weight: 800; letter-spacing: -0.02em; font-size: clamp(22px, 7cqw, 30px); }
+.start-desc { margin: clamp(8px, 1.4cqh, 14px) 0 0; line-height: 1.65; font-size: clamp(14px, 3.9cqw, 16px); color: rgba(247, 239, 229, 0.62); }
+.start-actions { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: clamp(16px, 3cqh, 32px); }
+.start-actions .btn { width: 100%; min-height: 56px; padding: clamp(15px, 2.2cqh, 19px); font-size: clamp(16px, 4.4cqw, 18px); }
+.start .welcome-hint { margin: clamp(8px, 1.4cqh, 12px) 0 0 !important; font-size: clamp(13px, 3.5cqw, 14px); color: rgba(247, 239, 229, 0.5); }
+.start .welcome-sample { margin-top: 2px; padding: 8px 12px; font-size: clamp(14px, 3.8cqw, 15px); color: #3DDC97; }
+.start .welcome-error { margin: 4px 0 0 !important; }
+
+/* 키가 작은 휴대폰(높이 700px 이하): 아이콘·간격을 줄여 버튼이 밀려나지 않게 */
+@container start (max-height: 700px) {
+  .start-cup { width: clamp(52px, 11cqh, 80px); }
+  .start-title { font-size: clamp(40px, 12cqw, 56px); margin-top: clamp(6px, 1.4cqh, 12px); }
+  .start-sub { margin-top: 4px; }
+  .start-copy { margin-top: clamp(14px, 3.5cqh, 28px); }
+  .start-desc { line-height: 1.5; margin-top: 6px; }
+  .start-actions { margin-top: 12px; }
+  .start-actions .btn { min-height: 52px; padding: 14px; }
+  .start .welcome-hint { margin-top: 6px !important; }
+}
+
+/* ---------- 넓은 화면(1024px 이상): 가운데 크게, 버튼은 360px ---------- */
+@container start (min-width: 1024px) {
+  .start-inner {
+    justify-content: center;
+    padding-bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px)); /* 맨 아래 안내 글씨 자리 */
+  }
+  .start-inner > * { max-width: 880px; }          /* 1920px 이상이어도 너무 퍼지지 않게 */
+  .start-brand { margin-top: 0; }
+  .start-copy { margin: clamp(24px, 4cqh, 48px) 0 0; }
+  .start-cup { width: clamp(96px, 15cqh, 168px); }
+  .start-title { font-size: clamp(64px, 6.5cqw, 120px); margin-top: clamp(12px, 2cqh, 24px); }
+  .start-sub { font-size: clamp(17px, 1.3cqw, 22px); }
+  .start-tagline { font-size: clamp(28px, 2.6cqw, 44px); }
+  .start-desc { font-size: clamp(16px, 1.2cqw, 20px); }
+  .start-actions { width: 360px; margin-top: clamp(28px, 4.5cqh, 52px); }
+  .start-actions .btn { font-size: 18px; }
+  .start .welcome-hint { font-size: 14px; }
+  .start .welcome-sample { font-size: 15px; }
+}
+
+/* ---------- 높이가 낮은 가로 화면(가로 휴대폰·낮은 창): 왼쪽 로고 · 오른쪽 문구와 버튼 ---------- */
+@container start (orientation: landscape) and (max-height: 600px) {
+  .start-inner {
+    display: grid; justify-content: stretch; align-content: center; align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "brand copy" "brand actions";
+    column-gap: clamp(24px, 6cqw, 96px);
+    padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  }
+  .start-inner > * { max-width: none; }
+  .start-brand { grid-area: brand; margin: 0; }
+  .start-copy { grid-area: copy; margin: 0; align-self: end; }
+  .start-actions { grid-area: actions; align-self: start; justify-self: center; width: min(100%, 360px); margin-top: clamp(12px, 4cqh, 24px); }
+  .start-cup { width: clamp(52px, 22cqh, 120px); }
+  .start-title { font-size: clamp(36px, 15cqh, 72px); margin-top: clamp(6px, 2cqh, 16px); }
+  .start-sub { font-size: clamp(14px, 4.4cqh, 19px); margin-top: 6px; }
+  .start-tagline { font-size: clamp(20px, 7cqh, 30px); }
+  .start-desc { font-size: clamp(13px, 4cqh, 16px); line-height: 1.5; margin-top: 6px; }
+  .start-actions .btn { min-height: 48px; padding: 12px; }
+  .start .welcome-hint { margin-top: 6px !important; }
+  .start.intro .start-inner { padding-bottom: 48px; } /* PC 안내 글씨와 겹치지 않게 */
+}
+
+/* PC 맨 아래 가운데: 작게 깜빡이는 안내 */
+.intro-tap {
+  position: absolute; left: 0; right: 0; margin: 0;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+  font-size: clamp(12px, 0.9cqw, 14px); letter-spacing: 1px; color: rgba(247, 239, 229, 0.55);
+  animation: blink 1.6s ease-in-out infinite; pointer-events: none;
+}
+/* 빨려 들어가는 기준점 = 상단 메뉴의 CupFit 로고 자리 (내용 폭 1200px 기준 왼쪽 위) */
+.start.intro { transform-origin: max(52px, calc(50vw - 548px)) 34px; }
 
 /* 모바일: 누르면 페이드아웃 */
-.welcome.leaving.fade { animation: intro-fade 0.4s ease-out forwards; pointer-events: none; }
+.start.leaving.fade { animation: intro-fade 0.4s ease-out forwards; pointer-events: none; }
 
 /* 다음 화면: 살짝 페이드인 */
 .screen.fade-in { animation: fade-in 0.45s ease-out; }
-
-/* ---------- PC 전체 화면 인트로 ---------- */
-.screen.intro-screen { overflow: hidden; }
-.intro {
-  position: relative; width: 100%; height: 100%; min-height: 100%;
-  background: #2B1D16; color: #F7EFE5;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  cursor: pointer; user-select: none;
-  /* 빨려 들어가는 기준점 = 상단 메뉴의 CupFit 로고 자리 (내용 폭 1200px 기준 왼쪽 위) */
-  transform-origin: max(52px, calc(50vw - 548px)) 34px;
-}
-.intro-center { width: min(560px, 90vw); }
-.intro-cup { width: 148px; height: 148px; display: block; margin: 0 auto; }
-.intro-title {
-  font-family: "Poppins", var(--font); font-weight: 700;
-  font-size: clamp(64px, 7vw, 96px); line-height: 1; letter-spacing: -2px; margin: 18px 0 0;
-}
-.intro-title .cup { color: #F7EFE5; }
-.intro-title .fit { color: #3DDC97; }
-.intro-tagline { color: #3DDC97; font-weight: 800; font-size: clamp(26px, 2.6vw, 34px); margin: 40px 0 12px; }
-.intro-desc { color: rgba(247, 239, 229, 0.62); font-size: 18px; margin: 0; }
-.intro-actions { margin-top: 44px; display: flex; flex-direction: column; align-items: center; }
-.intro-actions .btn { width: 380px; max-width: 100%; font-size: 18px; padding: 19px; }
-.intro .welcome-hint { color: rgba(247, 239, 229, 0.5); }
-.intro .welcome-sample { color: #3DDC97; }
-.intro-tap {
-  position: absolute; left: 0; right: 0; bottom: 36px; margin: 0;
-  font-size: 13px; letter-spacing: 1px; color: rgba(247, 239, 229, 0.55);
-  animation: blink 1.6s ease-in-out infinite;
-}
 
 /* 처음 열릴 때: 로고 → 문구 → 버튼 순서로 아래에서 살짝 올라오기 (0.6초 안에 끝) */
 .rise { opacity: 0; animation: rise 0.36s ease-out forwards; }

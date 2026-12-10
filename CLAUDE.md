@@ -42,6 +42,7 @@ docs/       PLAN.md(단계별 계획), screens/(화면 시안)
 - 프론트 실행: `cd frontend` → `npm run dev` (http://localhost:5173)
 - 백엔드 테스트: `cd backend` → `.venv\Scripts\python -m pytest`
 - 프론트 테스트: `cd frontend` → `npm test` / 타입 검사·빌드: `npm run build`
+- 시작 화면 크기 맞춤 검사(실제 Edge로 7가지 화면 크기 측정, 개발 서버를 켠 상태에서): `cd frontend` → `npm run test:layout`
 - 가짜 판매 엑셀 다시 만들기: `cd backend` → `.venv\Scripts\python -m scripts.make_sample_sales`
 - 샘플 화면 데이터(프론트만 배포할 때 쓰는 JSON) 다시 만들기: `cd backend` → `.venv\Scripts\python -m scripts.export_demo_snapshot`
 - 표 구조를 바꾼 뒤: `cd backend` → `.venv\Scripts\alembic revision --autogenerate -m "설명"` (서버를 켜면 자동 적용)

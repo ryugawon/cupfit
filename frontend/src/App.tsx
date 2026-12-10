@@ -50,11 +50,10 @@ function SplashScreen() {
   return <main className="screen plain"><div className="setup-card"><Splash /></div></main>;
 }
 
-/** 시작 화면: PC는 화면 전체를 채우는 인트로, 모바일은 지금 모습 그대로 */
+/** 시작 화면: 휴대폰이든 컴퓨터든 그 화면에 딱 맞게 꽉 차요 */
 function StartScreen() {
-  const desktop = useIsDesktop();
-  if (desktop) return <main className="screen intro-screen"><Welcome /></main>;
-  return <main className="screen plain"><div className="setup-card"><Welcome /></div></main>;
+  // 휴대폰·PC 모두 카드 없이 화면 전체를 채워요 (배치는 Welcome + CSS가 화면 크기를 보고 정해요)
+  return <main className="screen start-screen"><Welcome /></main>;
 }
 
 /** 탭 화면: 위는 스크롤되는 화면, 아래는 고정된 탭 바 */

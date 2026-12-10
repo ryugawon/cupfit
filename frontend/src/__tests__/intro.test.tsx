@@ -68,13 +68,13 @@ describe("PC 시작 화면 (1024px 이상)", () => {
   it("화면 전체 인트로에 시안 01의 내용이 순서대로 있어요", () => {
     open();
     expect(intro()).toHaveClass("intro");
-    expect(document.querySelector(".intro-screen")).not.toBeNull();
+    expect(document.querySelector(".start-screen")).not.toBeNull();
     expect(screen.getByRole("img", { name: "CupFit 컵 아이콘" })).toBeInTheDocument();
     const title = screen.getByRole("heading", { level: 1 });
     expect(title).toHaveTextContent("CupFit");
     expect(title.querySelector(".cup")).toHaveTextContent("Cup");
     expect(title.querySelector(".fit")).toHaveTextContent("Fit");
-    expect(screen.getByText("감 말고, 내일 몇 개.")).toHaveClass("intro-tagline");
+    expect(screen.getByText("감 말고, 내일 몇 개.")).toHaveClass("start-tagline");
     expect(screen.getByText("판매 기록으로 내일 굽기·발주 수량을 매일 저녁 알려드려요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "내일 몇 개 구울지 알아보기" })).toBeInTheDocument();
     expect(screen.getByText("판매 엑셀만 있으면 3분이면 돼요")).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("PC 시작 화면 (1024px 이상)", () => {
     expect(screen.getByText("아무 곳이나 눌러서 시작")).toHaveClass("intro-tap");
     // 로고 → 문구 → 버튼 순서로 올라오기
     expect([...document.querySelectorAll(".rise")].map((el) => el.className)).toEqual([
-      "rise rise-1", "rise rise-2", "rise rise-3 intro-actions",
+      "start-brand rise rise-1", "start-copy rise rise-2", "start-actions rise rise-3",
     ]);
   });
 
@@ -167,8 +167,12 @@ describe("모바일 시작 화면 (1024px 미만)", () => {
 
   it("지금 모습 그대로이고, 누르면 페이드아웃 뒤 이동해요", async () => {
     open();
-    expect(intro()).toHaveClass("welcome");
-    expect(document.querySelector(".intro")).toBeNull();
+    expect(intro()).toHaveClass("start", "mobile");
+    expect(document.querySelector(".intro")).toBeNull(); // PC 인트로가 아니에요
+    expect(document.querySelector(".setup-card")).toBeNull(); // 카드 없이 화면 전체
+    expect(screen.getByRole("img", { name: "CupFit 컵 아이콘" })).toBeInTheDocument(); // 시안 01처럼 컵 + 로고
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("CupFit");
+    expect(document.querySelector(".rise")).toBeNull(); // 올라오는 효과는 PC만
     expect(screen.queryByText("아무 곳이나 눌러서 시작")).toBeNull();
     fireEvent.click(intro());
     expect(intro()).toHaveClass("leaving", "fade");
