@@ -13,6 +13,7 @@ import TabBar from "./components/TabBar";
 import TopBar from "./components/TopBar";
 import { ErrorNote, Loading, useLoad } from "./components/ui";
 import { isIntroSeen, pathAfterIntro } from "./lib/intro";
+import { useIntroOnReturn } from "./lib/introOnReturn";
 import { clearOnboarded, isOnboarded } from "./lib/onboarding";
 import { useIsDesktop, useViewState, ViewContext } from "./lib/useIsDesktop";
 import ViewToggle from "./components/ViewToggle";
@@ -92,6 +93,8 @@ export default function App() {
   const { pathname } = useLocation();
   // 새로 열었거나 새로고침했으면(이번 방문에 01을 아직 안 지남) 어느 주소든 01부터
   const needIntro = !isIntroSeen() && pathname !== "/start";
+  // 새로고침하지 않아도: 앱으로 돌아오면 01부터, 새 버전이 나왔으면 저절로 새로 불러오기
+  useIntroOnReturn();
   const className = view.desktop ? "app desktop" : view.phoneFrame ? "app phone" : "app";
   return (
     <ViewContext.Provider value={view}>

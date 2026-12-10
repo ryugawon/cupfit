@@ -40,6 +40,7 @@ vi.mock("../api/client", () => ({
     })),
     forecast: vi.fn(async () => ({ target_date: "2026-12-12", date_label: "12.12 (토)", weekday: "토", basis: "same_weekday", weeks_used: 4, weeks_wanted: 4, weekday_effect: 18, accuracy: 91, items: [] })),
     menus: vi.fn(async () => []),
+    inventory: vi.fn(async () => ({ date: "2026-12-11", date_label: "12.11 (금)", saved: false, desserts: [], ingredients: [] })),
     ingredientsPreview: vi.fn(async () => ({ ingredients: [] })),
     loadSample: vi.fn(async () => ({ is_sample: true })),
   },
@@ -203,5 +204,70 @@ describe("01을 지난 뒤 모드를 바꾸면 보던 화면 그대로", () => {
     visitAt("/forecast");
     fireEvent.click(await screen.findByRole("button", { name: "CupFit 홈으로" }));
     expect(path()).toBe("/home");
+  });
+});
+
+// ----- 새로고침하지 않아도 01: 앱으로 돌아올 때 -----
+import { isEditingPath, isStaleBuild, RETURN_AFTER_MS } from "../lib/introOnReturn";
+
+function setVisibility(state: "hidden" | "visible") {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+  act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+}
+
+describe("새로고침하지 않아도 앱으로 돌아오면 01부터", () => {
+  beforeEach(() => localStorage.setItem("cupfit.onboarded", "1"));
+  afterEach(() => setVisibility("visible"));
+
+  it("다른 앱·탭에 30초 넘게 있다가 돌아오면 01이 먼저 나와요", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    visitAt("/home");
+    await screen.findByText("내일 준비, 딱 맞게");
+    setVisibility("hidden");
+    await tick(RETURN_AFTER_MS);
+    setVisibility("visible");
+    expect(path()).toBe("/start");
+    expect(isIntroSeen()).toBe(false);
+    // 01을 누르면 다시 홈으로
+    fireEvent.click(start());
+    await tick(DESKTOP_EXIT_MS);
+    expect(path()).toBe("/home");
+  });
+
+  it("잠깐(30초 안) 다녀오면 보던 화면 그대로", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    visitAt("/forecast");
+    setVisibility("hidden");
+    await tick(RETURN_AFTER_MS - 1000);
+    setVisibility("visible");
+    expect(path()).toBe("/forecast");
+  });
+
+  it("뒤로 가기 등으로 저장된 화면을 다시 꺼내 보여줄 때(pageshow)도 01부터", () => {
+    visitAt("/order");
+    const e = new Event("pageshow") as PageTransitionEvent;
+    Object.defineProperty(e, "persisted", { value: true });
+    act(() => { window.dispatchEvent(e); });
+    expect(path()).toBe("/start");
+  });
+
+  it("입력 중인 화면(마감 재고·온보딩·엑셀 올리기·메뉴 수정)은 오래 다녀와도 그대로", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    visitAt("/stock");
+    setVisibility("hidden");
+    await tick(RETURN_AFTER_MS * 10);
+    setVisibility("visible");
+    expect(path()).toBe("/stock");
+    for (const p of ["/onboarding/menu", "/onboarding/upload", "/upload", "/menu/3/edit", "/stock"]) expect(isEditingPath(p)).toBe(true);
+    for (const p of ["/home", "/forecast", "/order", "/menu", "/promo"]) expect(isEditingPath(p)).toBe(false);
+  });
+});
+
+describe("새 버전 자동 반영", () => {
+  const html = (file: string) => `<!doctype html><script type="module" src="/cupfit/assets/${file}"></script>`;
+  it("서버의 최신 페이지에 지금 코드 파일이 없으면 새 버전이에요", () => {
+    expect(isStaleBuild(html("index-NEW.js"), "https://ryugawon.github.io/cupfit/assets/index-OLD.js")).toBe(true);
+    expect(isStaleBuild(html("index-OLD.js"), "https://ryugawon.github.io/cupfit/assets/index-OLD.js")).toBe(false);
+    expect(isStaleBuild("오류 페이지", "https://ryugawon.github.io/cupfit/assets/index-OLD.js")).toBe(false); // 이상한 응답이면 새로고침 안 함
   });
 });
